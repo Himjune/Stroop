@@ -1736,15 +1736,16 @@
           <li>Кнопка «К основной серии» позволяет закончить тренировку раньше. В основной серии «Завершить сеанс» открывает результаты по полученным ответам.</li>
         </ol>
         <h3>Голосовой режим</h3>
-        <p>Разверните «Микрофон и распознавание», выберите устройство и нажмите «Проверить микрофон». Скажите несколько слов и посмотрите на шкалу и живую расшифровку. До выдачи разрешения браузер может скрывать названия устройств. Кнопка «Только уровень звука» позволяет отдельно проверить вход. Во время пробы предварительный текст может измениться. Проба заканчивается, когда браузер подтвердит одно из четырёх названий цвета. При тишине, сбое связи или неразборчивой фразе тот же стимул остаётся на экране. Повторите название цвета, когда микрофон слушает.</p>
+        <p>Разверните «Микрофон и распознавание», выберите устройство и нажмите «Проверить микрофон». Скажите несколько слов и посмотрите на шкалу и живую расшифровку. До выдачи разрешения браузер может скрывать названия устройств. Кнопка «Только уровень звука» позволяет отдельно проверить вход. Во время пробы предварительный текст может измениться. Распознавание непрерывно добавляет слова в очередь уже из промежуточного текста. Название цвета завершает пробу, остальные слова удаляются из очереди без смены стимула. При тишине или сбое связи тот же стимул остаётся на экране. Повторите название цвета, когда микрофон слушает.</p>
         <p>Если браузер управляет микрофоном самостоятельно, выберите нужное устройство в настройках браузера или системы и укажите «Системный вход распознавания». При сбое устройство можно сменить прямо под расшифровкой.</p>
         <p>Разрешите сайту доступ к микрофону. Некоторые браузеры передают звук своему сервису распознавания и требуют интернет. Страница сохраняет текст ответа в протоколе сеанса. Аудиозапись в CSV отсутствует.</p>
         <details class="method" id="methodDetails">
           <summary>Как считаются показатели</summary>
           <p>Все задержки измеряются в миллисекундах. При показе по одному отсчёт начинается с появления стимула. В таблице — с момента, когда номер стимула становится текущим. В CSV для таблицы также записывается время её появления.</p>
           <p>Для мыши время ответа отсчитывается до клика. Первое движение — первое зарегистрированное изменение координат. Начало подхода — первое смещение в последней последовательности, где каждый сегмент строго уменьшает расстояние до прямоугольника выбранной кнопки. Отсчёт этой последовательности заканчивается при последнем входе в кнопку перед кликом. Движения внутри кнопки после входа не влияют на результат. Отсчёт движения начинается с фактического положения курсора при предъявлении. Если курсор уже находился на выбранной кнопке и не покидал её, время подхода остаётся пустым. Для касаний и клавиатуры сохраняется только время выбора.</p>
-          <p>Для голоса время ответа отсчитывается от начала текущей пробы до начала принятого названия цвета. Используется метка браузера speechstart. Если при непрерывном распознавании такой метки нет, для выбранной аудиодорожки допускается оценка по одному отчётливому подъёму уровня звука после тишины. Источник метки указывается в CSV. При неоднозначном начале ячейка времени остаётся пустой. Время получения окончательного текста записывается отдельно. Ожидание при восстановлении микрофона входит во время пробы.</p>
-          <p>Ошибкой считается выбор другого цвета из четырёх. При сбое распознавания или ответе вне набора проба продолжается, а событие записывается в CSV. Точность — доля правильных среди завершённых ответов. Пропуски и технические прерывания перечислены отдельно. Время в сводке рассчитано по правильным ответам с измеренной задержкой, без отсечения выбросов. Стандартное отклонение — выборочное.</p>
+          <p>В голосовом режиме распознавание непрерывно пополняет очередь всеми словами уже из промежуточной расшифровки. Всегда проверяется и удаляется первое слово очереди. Если это «красный», «жёлтый», «синий» или «зелёный», текущая проба завершается: совпадение считается верным ответом, другой цвет — ошибкой. Написание «е» вместо «ё» допустимо. Если слово не является цветом, текущий стимул сохраняется и проверяется следующее слово очереди. После ответа обработка продолжается на следующем стимуле. Каждое обновление промежуточного текста обрабатывается сразу: исправленный вариант пропущенного слова проверяется заново, даже если число слов не изменилось. Неизменившиеся обработанные слова не проверяются повторно, уже зачтённые цвета не дают повторного ответа.</p>
+          <p>Для голоса время ответа отсчитывается от начала текущей пробы до начала принятого названия цвета. Используется метка браузера speechstart. Если при непрерывном распознавании такой метки нет, для выбранной аудиодорожки допускается оценка по одному отчётливому подъёму уровня звука после тишины. Источник метки указывается в CSV. Если перед цветом были другие слова или цвет поступил из очереди до предъявления стимула, однозначной метки начала слова нет и ячейка времени остаётся пустой. Время получения окончательного текста записывается отдельно, если он получен после предъявления и до отключения распознавания. Ожидание при восстановлении микрофона входит во время пробы.</p>
+          <p>Ошибкой считается выбор другого цвета из четырёх. При сбое распознавания или ответе вне набора проба продолжается; технические события и пропущенные слова записываются в CSV. Точность — доля правильных среди завершённых ответов. Пропуски и технические прерывания перечислены отдельно. Время в сводке рассчитано по правильным ответам с измеренной задержкой, без отсечения выбросов. Стандартное отклонение — выборочное.</p>
           <p>Эффект Струпа — разность средних времён в несовпадающих и совпадающих пробах. Относительный эффект — эта разность в процентах от среднего для совпадающих проб. Тренировка анализируется отдельно. Для контраста нужны правильные ответы с измеренным временем в обоих условиях.</p>
           <p>CSV в кодировке UTF-8 содержит данные сеанса, строки по каждому предъявлению, координаты мыши, события речи и сводные показатели. Разделитель полей — точка с запятой, десятичный знак — запятая. Пустая ячейка означает отсутствие измерения. Скачайте данные перед закрытием страницы.</p>
         </details>
@@ -1793,6 +1794,97 @@ const Stroop = (() => {
       .trim().replace(/^[\s.,!?…«»"“”():]+|[\s.,!?…«»"“”():]+$/g, '');
     const key = keys.find(k => colors[k].name.toLowerCase().replace(/ё/g, 'е') === clean) || null;
     return {key, singleWord: /^[а-я]+$/u.test(clean)};
+  }
+  function createSpeechQueue() {
+    let queue = [], head = 0, pending = [], finalized = 0;
+    function begin() {
+      finalized = 0; pending = [];
+    }
+    function positions(words) {
+      const result = new Map();
+      words.forEach((word, index) => {
+        if (!result.has(word.token)) result.set(word.token, []);
+        result.get(word.token).push(index);
+      });
+      return result;
+    }
+    function nextPosition(index, token, start) {
+      const entries = index.get(token) || [];
+      let left = 0, right = entries.length;
+      while (left < right) {
+        const middle = (left + right) >>> 1;
+        if (entries[middle] < start) left = middle + 1;
+        else right = middle;
+      }
+      return entries[left] ?? Infinity;
+    }
+    return {
+      begin,
+      clear() { queue = []; head = 0; begin(); },
+      shift() {
+        if (head === queue.length) return;
+        const word = queue[head++];
+        word.processed = true; word.key = parseSpeech(word.text).key;
+        if (head === queue.length) { queue = []; head = 0; }
+        return word;
+      },
+      get length() { return queue.length - head; },
+      update(results, t) {
+        const words = [], added = [], finished = [];
+        let nextFinalized = finalized;
+        for (let i = finalized; i < results.length; i++) {
+          const part = results[i], alternative = part[0];
+          const tokens = (alternative?.transcript || '').normalize('NFC')
+            .match(/[\p{L}\p{N}]+(?:[-'’][\p{L}\p{N}]+)*/gu) || [];
+          tokens.forEach((text, index) => {
+            words.push({text, token:text.toLocaleLowerCase('ru').replace(/ё/g, 'е'),
+              first:index === 0, receivedAt:t, final:part.isFinal, finalAt:null, processed:false,
+              confidence:Number.isFinite(alternative.confidence) ? alternative.confidence : null});
+          });
+          if (part.isFinal) nextFinalized = i + 1;
+        }
+        const hasFinal = nextFinalized > finalized;
+        // Reconcile every partial by text, including replacements at the same word count.
+        // Keep finalized backlog; rebuild only the mutable tail to discard stale queued words.
+        const mutable = new Set(pending), nextQueue = [], nextPending = [];
+        for (let i = head; i < queue.length; i++) if (!mutable.has(queue[i])) nextQueue.push(queue[i]);
+        const oldPositions = positions(pending), newPositions = positions(words);
+        let oldAt = 0, newAt = 0;
+        function dropPrevious() {
+          const previous = pending[oldAt++];
+          // A temporary empty/shorter partial must not replay an already consumed color.
+          if (previous.key && !hasFinal) nextPending.push(previous);
+        }
+        function takeWord(previous) {
+          const current = words[newAt++];
+          const reuse = previous && (previous.key || previous.token === current.token);
+          const word = reuse ? previous : current;
+          if (!reuse) added.push(word);
+          word.token = current.token;
+          if (!current.first) { word.first = false; word.owner = null; }
+          if (current.final) {
+            if (word.finalAt === null) { word.finalAt = t; finished.push(word); }
+          } else nextPending.push(word);
+          if (!word.processed) nextQueue.push(word);
+        }
+        while (oldAt < pending.length && newAt < words.length) {
+          if (pending[oldAt].token === words[newAt].token) {
+            takeWord(pending[oldAt++]);
+            continue;
+          }
+          const oldMatch = nextPosition(oldPositions, words[newAt].token, oldAt + 1);
+          const newMatch = nextPosition(newPositions, pending[oldAt].token, newAt + 1);
+          if (oldMatch < Infinity && oldMatch - oldAt <= newMatch - newAt) dropPrevious();
+          else if (newMatch < Infinity) takeWord();
+          else takeWord(pending[oldAt++]);
+        }
+        while (newAt < words.length) takeWord();
+        while (oldAt < pending.length) dropPrevious();
+        queue = nextQueue; head = 0; pending = nextPending;
+        finalized = nextFinalized;
+        return {added, finished, hasFinal};
+      }
+    };
   }
   function distanceSquared(point, rect) {
     const dx = Math.max(rect.left - point.x, 0, point.x - rect.right);
@@ -1867,7 +1959,7 @@ const Stroop = (() => {
       ['firstMove', 'До первого движения'], ['approach', 'До начала подхода к выбранной кнопке'],
       ['entry', 'До входа в выбранную кнопку'], ['moveToClick', 'От первого движения до клика'],
       ['approachToClick', 'От начала подхода до клика']
-    ] : [['correctSpeech', 'До начала правильно названного слова'], ['finalDelay', 'До результата распознавания']];
+    ] : [['correctSpeech', 'До начала правильно названного слова'], ['finalDelay', 'До окончательного результата распознавания']];
     const metrics = measures.flatMap(([key, title]) => [[key, title, 'мс'], [key + 'N', title + ' · число измерений', 'шт.']]);
     if (mode === 'voice') metrics.push(['retries','Попытки без распознанного цвета','шт.']);
     return metrics;
@@ -1887,7 +1979,7 @@ const Stroop = (() => {
     }
     return '"' + s.replace(/"/g, '""') + '"';
   }
-  return {colors, conditionNames, sequenceRevision, sequenceCount:sequenceSeeds.length, makeSeries, parseSpeech, mouseTimes, statistics,
+  return {colors, conditionNames, sequenceRevision, sequenceCount:sequenceSeeds.length, makeSeries, parseSpeech, createSpeechQueue, mouseTimes, statistics,
     commonMetrics, modeMetrics, effectMetrics, csvCell};
 })();
 </script>
@@ -1906,6 +1998,8 @@ const Stroop = (() => {
   let session = null, trial = null, phase = 'practice', position = 0, step = 'setup', page = 'setup';
   let lastMouse = null, retryTimer = null, watchdog = null, frame = null, speech = null;
   let voiceReady = false, retryStreak = 0, lastVoiceInput = null, permissionWatch = null;
+  const speechWords = Stroop.createSpeechQueue();
+  let lastVoiceAnswer = null;
   let waitingInBackground = false;
   let backgroundSelected = false;
   let renderedBoard = null, activeCell = null, boardShownAt = null;
@@ -2449,6 +2543,7 @@ const Stroop = (() => {
       }
       if (!voice && lastMouse) item.path.push({t:item.onset,x:lastMouse.x,y:lastMouse.y,kind:'origin'});
       if (voice && !speech && retryTimer === null) listenForAnswers();
+      if (voice) processVoiceWords();
     });
   }
   let lastDown = null;
@@ -2527,6 +2622,7 @@ const Stroop = (() => {
   }
   function stopVoiceSession() {
     clearTimeout(retryTimer); clearTimeout(watchdog); retryTimer = watchdog = null;
+    speechWords.clear(); lastVoiceAnswer = null;
     releaseSpeech(); voiceReady = waitingInBackground = false; retryStreak = 0; lastVoiceInput = null;
     setVoiceRecovery(false); $('runMicName').textContent = '';
     $('voiceStatus').textContent = 'Подключение микрофона…';
@@ -2564,6 +2660,7 @@ const Stroop = (() => {
   function reconnectNow() {
     if (!voiceRun()) return;
     clearTimeout(retryTimer); clearTimeout(watchdog); retryTimer = watchdog = null;
+    speechWords.clear(); lastVoiceAnswer = null;
     releaseSpeech(); stopInput(); resetUtterance(trial);
     trial.speechEvents.push({kind:'reconnect',t:performance.now()});
     $('voiceStatus').textContent = 'Подключение микрофона…';
@@ -2604,18 +2701,36 @@ const Stroop = (() => {
     item.loudSince = null; item.acousticArmed = false;
   }
   function scoreColor(item, key, result, t) {
-    const native = item.speechStarts, acoustic = item.acousticStarts;
+    const native = result.owner === item ? item.speechStarts : [];
+    const acoustic = result.owner === item ? item.acousticStarts : [];
     let onset = null;
     if (native.length === 1) { onset = native[0]; item.rtSource = 'speechstart'; }
     else if (!native.length && acoustic.length === 1) { onset = acoustic[0]; item.rtSource = 'акустическая оценка'; }
     if (onset === null || onset < item.onset || onset > t) { onset = null; item.rtSource = null; }
     item.transcript = result.text; item.confidence = result.confidence; item.selected = key;
-    item.finalDelay = t - item.onset;
+    item.finalDelay = result.finalAt !== null && result.finalAt >= item.onset ? result.finalAt - item.onset : null;
     item.speechOn = item.rt = onset === null ? null : onset - item.onset;
     const correct = key === item.spec.ink;
     item.correctSpeech = correct ? item.rt : null;
     retryStreak = 0; setVoiceRecovery(false);
     accept(t, correct, onset === null ? 'Нет однозначной метки начала принятого слова' : '');
+  }
+  function processVoiceWords() {
+    const t = performance.now(), item = activeVoiceTrial(t);
+    if (!item || !speechWords.length) return;
+    $('voiceStatus').textContent = 'Микрофон слушает';
+    while (speechWords.length) {
+      const word = speechWords.shift(), key = word.key;
+      if (!key) {
+        item.speechEvents.push({kind:'ignored-word',t:word.receivedAt,text:word.text});
+        resetUtterance(item);
+        continue;
+      }
+      word.answer = item; lastVoiceAnswer = item;
+      item.speechEvents.push({kind:word.final ? 'result' : 'interim-result',t:word.receivedAt,text:word.text});
+      scoreColor(item, key, word, t);
+      return;
+    }
   }
   function listenForAnswers() {
     if (!voiceRun() || speech || document.hidden) return;
@@ -2637,8 +2752,8 @@ const Stroop = (() => {
     function awaitSpeech() {
       watch(60000, 'idle-timeout', 'Сервис давно не передавал событий. Подключаю распознавание снова.');
     }
-    let finalized = 0, utteranceOwner, lastAnswer = null;
-    const pendingOwners = new Map();
+    speechWords.begin();
+    let utteranceOwner, receivedWords = false;
     function listening(kind, e) {
       if (!live()) return;
       reported(kind, e);
@@ -2650,7 +2765,7 @@ const Stroop = (() => {
     rec.onspeechstart = e => {
       if (!live()) return;
       const t = reported('speechstart', e);
-      utteranceOwner = activeVoiceTrial(t); lastAnswer = null;
+      utteranceOwner = activeVoiceTrial(t); lastVoiceAnswer = null;
       if (utteranceOwner) {
         utteranceOwner.speechStarts.push(t);
         caption('runCaption', 'Слушаю…', 'empty'); $('voiceStatus').textContent = 'Речь обнаружена';
@@ -2659,7 +2774,7 @@ const Stroop = (() => {
     };
     rec.onspeechend = e => {
       if (!live()) return;
-      if (lastAnswer) { lastAnswer.speechEvents.push({kind:'speechend',t:clock(e)}); return; }
+      if (lastVoiceAnswer) { lastVoiceAnswer.speechEvents.push({kind:'speechend',t:clock(e)}); return; }
       reported('speechend', e);
       if (utteranceOwner !== undefined && utteranceOwner !== trial) return;
       $('voiceStatus').textContent = 'Распознавание ответа…';
@@ -2667,49 +2782,34 @@ const Stroop = (() => {
     };
     rec.onresult = e => {
       if (!live()) return;
-      const t = clock(e), item = activeVoiceTrial(t), results = e.results;
-      const finals = [], interim = [];
-      // Final indexes are immutable within this recognition session. Bind an interim slot to
-      // the trial where it first appeared, even if its final event arrives after the next paint.
-      for (const index of pendingOwners.keys()) if (index >= results.length) pendingOwners.delete(index);
-      let consumed = false;
-      for (let i = finalized; i < results.length; i++) {
-        const part = results[i];
-        if (!pendingOwners.has(i)) pendingOwners.set(i, utteranceOwner === undefined ? item : utteranceOwner);
-        const belongs = item && pendingOwners.get(i) === item;
-        if (part.isFinal) {
-          if (belongs) finals.push(part);
-          pendingOwners.delete(i); finalized = i + 1; consumed = true;
-        } else if (belongs) interim.push(part);
+      const t = performance.now(), item = activeVoiceTrial(t), results = e.results;
+      const {added, finished, hasFinal} = speechWords.update(results, t);
+      if (added.length) receivedWords = true;
+      for (const word of added) {
+        word.owner = word.first ? (utteranceOwner === undefined ? item : utteranceOwner) : null;
       }
-      if (consumed) utteranceOwner = undefined;
-      if (!item) return;
-      if (finals.length) {
-        const result = readTranscript(finals), key = Stroop.parseSpeech(result.text).key;
-        awaitSpeech();
-        if (!key) {
-          lastAnswer = null;
-          failedUtterance(item, result.text ? 'unrecognized-color' : 'empty-result', t, result.text);
-          caption('runCaption', result.text || 'Слово не распознано', result.text ? 'interim' : 'empty');
-          $('voiceStatus').textContent = 'Повторите одно название цвета. Микрофон слушает.';
-          return;
+      for (const word of finished) {
+        if (word.answer) {
+          const row = word.answer;
+          row.finalDelay = t >= row.onset ? t - row.onset : null;
+          row.speechEvents.push({kind:'final-result',t,text:word.text});
         }
-        item.speechEvents.push({kind:'result',t}); lastAnswer = item;
-        scoreColor(item, key, result, t);
-      } else if (interim.length) {
-        lastAnswer = null;
-        const result = readTranscript(interim);
-        caption('runCaption', result.text || 'Ожидание речи', result.text ? 'interim' : 'empty');
-        watch(20000, 'result-timeout', 'Сервис не подтвердил слово. Подключаю распознавание снова.');
       }
+      if (hasFinal) utteranceOwner = undefined;
+      awaitSpeech();
+      if (item) {
+        const result = readTranscript(Array.from(results).slice(e.resultIndex));
+        caption('runCaption', result.text || 'Ожидание речи', result.text ? (result.final ? 'final' : 'interim') : 'empty');
+      }
+      processVoiceWords();
     };
     rec.onnomatch = e => { if (live()) retryListening('nomatch', 'Слово не распознано. Ожидаю повторного ответа.', clock(e)); };
     rec.onerror = e => { if (live()) retryListening(e.error, recognitionProblem(e.error), clock(e)); };
     rec.onend = e => {
       startedRecognizers.delete(rec);
       if (!live()) return;
-      const clean = !!lastAnswer && !trial.speechStarts.length && !trial.acousticStarts.length && trial.loudSince == null;
-      if (clean) lastAnswer.speechEvents.push({kind:'end',t:clock(e)});
+      const clean = !!speechWords.length || ((!!lastVoiceAnswer || receivedWords) && !trial.speechStarts.length && !trial.acousticStarts.length && trial.loudSince == null);
+      if (clean && lastVoiceAnswer) lastVoiceAnswer.speechEvents.push({kind:'end',t:clock(e)});
       retryListening('end-without-result','Распознавание завершилось без ответа. Подключаю микрофон снова.',clock(e), clean);
     };
     watch(25000, 'start-timeout', 'Браузер ещё не подтвердил запуск микрофона. Ожидаю подключения.');
@@ -2769,6 +2869,7 @@ const Stroop = (() => {
     if (waitingInBackground) return;
     waitingInBackground = true;
     clearTimeout(watchdog); clearTimeout(retryTimer); watchdog = retryTimer = null;
+    speechWords.clear(); lastVoiceAnswer = null;
     releaseSpeech(); stopInput(); resetUtterance(trial); voiceReady = false;
     trial.speechEvents.push({kind:'tab-hidden-during-recovery',t:performance.now()});
   }
@@ -2887,6 +2988,8 @@ const Stroop = (() => {
       ['Рамка текущего стимула',boardMode ? (session.showFrame ? 'Включена' : 'Отключена') : null],
       ['Метод предъявления',boardMode ? 'Проба начинается в момент, когда номер стимула становится текущим в кадре браузера' : 'Проба начинается с появления стимула в кадре браузера'],
       ['Время ответа',session.mode === 'mouse' ? 'От начала пробы до клика' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
+      ['Приём речевых ответов','Непрерывное распознавание добавляет все слова в очередь уже из промежуточного текста. Первое слово удаляется: красный, жёлтый, синий или зелёный завершает пробу, другое слово сохраняет текущий стимул. Каждое обновление текста проверяется сразу, включая исправление пропущенного слова без изменения числа слов. Уже зачтённые цвета не повторяют ответ.'],
+      ['Окончательный текст','Финал распознавания записывается отдельно от принятия ответа. Если финал не получен или поступил до предъявления текущего стимула, задержка до финала остаётся пустой.'],
       ['Переход между стимулами','На ближайшем кадре после ответа, включая переход от квадратов к словам'],
       ['Восстановление распознавания','Стимул и начало отсчёта сохраняются. Технические события и нераспознанные фразы записываются отдельно от ошибок выбора.'],
       ['Акустическая оценка','При отсутствии speechstart допускается один подъём сигнала выше −45 дБ длительностью от 20 мс после не менее 100 мс ниже −51 дБ.'],
