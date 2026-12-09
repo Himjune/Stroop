@@ -865,18 +865,11 @@
       }
       .stimulus-list {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 7.3rem), 1fr));
+        grid-template-columns: repeat(10, minmax(6.5rem, 1fr));
         gap: 7px;
         margin: 0;
         padding: 0;
         list-style: none;
-      }
-      .stimulus-board.standard-matrix .stimulus-list {
-        grid-template-columns: repeat(10, minmax(6.5rem, 1fr));
-      }
-      .stimulus-board[data-phase="practice"] .stimulus-list {
-        max-width: 650px;
-        margin-inline: auto;
       }
       .stimulus-cell {
         position: relative;
@@ -936,8 +929,7 @@
         margin: 0 auto;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        column-gap: clamp(12px,4vw,36px);
-        row-gap: 7px;
+        gap: clamp(12px,4vw,36px);
         align-items: center;
       }
       .answer {
@@ -1297,7 +1289,6 @@
           font-size: .88rem;
         }
         .stimulus-list {
-          grid-template-columns: repeat(auto-fill, minmax(min(100%, 4.55rem), 1fr));
           gap: 5px;
         }
         .stimulus-board {
@@ -1381,9 +1372,6 @@
         }
         .run-hint {
           margin: 6px 0;
-        }
-        .pad {
-          row-gap: 2px;
         }
         .answer {
           min-height: 36px;
@@ -1524,7 +1512,12 @@
                   </span>
                 </label>
               </div>
-              <p id="voiceUnavailable" class="field-hint" hidden>В этом браузере нет распознавания речи. Откройте страницу в браузере с поддержкой Web Speech API или выберите мышь.</p>
+              <label class="outline-option" id="voiceMicOption" hidden>
+                <input id="enableMicrophone" type="checkbox" aria-describedby="voiceMicHint">
+                <span>Включить микрофон и распознавание речи</span>
+              </label>
+              <p id="voiceMicHint" class="field-hint" hidden>По умолчанию микрофон выключен: стимулы показываются без переходов, сохраняется время серии. Для автоматической записи ответов включите микрофон перед началом сеанса.</p>
+              <p id="voiceUnavailable" class="field-hint" hidden>В этом браузере нет распознавания речи. Снимите галочку включения микрофона или откройте страницу в браузере с поддержкой Web Speech API.</p>
             </fieldset>
             <div id="micSetupSlot">
               <details class="mic-panel voice-details" id="micPanel" hidden>
@@ -1676,7 +1669,7 @@
           <h1 id="phaseTitle">Тренировка</h1>
           <span class="counter" id="trialCounter"></span>
         </div>
-        <div class="track" aria-hidden="true">
+        <div class="track" id="progressTrack" aria-hidden="true">
           <span id="progress"></span>
         </div>
         <div class="trial-field" id="field">
@@ -1744,11 +1737,12 @@
         <ol>
           <li>Введите имя и выберите способ ответа. Стандартная серия содержит фиксированную матрицу 10 × 10: 4 совпадающих и 96 несовпадающих слов. В вариантах 1–4 количество слов каждого типа задаётся в настройках; при тех же числах и варианте порядок сохранится.</li>
           <li>Потренируйтесь на десяти цветных квадратах. Затем определяйте цвет букв как можно быстрее и точнее. Например, если «Красный» напечатан синим, ответ — «синий».</li>
-          <li>При работе мышью нажмите кнопку с названием цвета. В голосовом режиме произнесите одно из четырёх названий цвета. После ответа тест сразу переходит к следующему стимулу, а после десятого квадрата начинается серия слов.</li>
-          <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Стандартная серия сохраняет 10 строк и 10 столбцов при любой ширине окна. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. Счётчик над таблицей показывает номер текущего стимула. Таблицу можно прокручивать.</li>
+          <li>При работе мышью нажмите кнопку с названием цвета. В голосовом режиме микрофон по умолчанию выключен: стимулы остаются на экране, сохраняется время показа каждой серии. Перейдите к словам кнопкой «К основной серии», а после прохождения нажмите «Завершить сеанс». Если перед началом включить микрофон и распознавание, названия цветов будут регистрироваться как ответы с переходом к следующему стимулу.</li>
+          <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Во всех сериях таблица сохраняет 10 столбцов при любой ширине окна; в стандартной серии — 10 строк. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. При отключённой рамке счётчик стимулов и полоса прогресса над таблицей скрыты. Таблицу можно прокручивать.</li>
           <li>Кнопка «К основной серии» позволяет закончить тренировку раньше. В основной серии «Завершить сеанс» открывает результаты по полученным ответам.</li>
         </ol>
         <h3>Голосовой режим</h3>
+        <p>Для работы без микрофона оставьте галочку «Включить микрофон и распознавание речи» снятой. Доступ к микрофону не запрашивается, распознавание и регистрация отдельных ответов не запускаются. Время тренировки и основной серии отсчитывается от появления стимулов до перехода или завершения показа; время на паузе не учитывается. Длительности сохраняются в результатах и CSV. Для записи речевых ответов включите галочку перед началом сеанса.</p>
         <p>Разверните «Микрофон и распознавание», выберите устройство и нажмите «Проверить микрофон». Скажите несколько слов и посмотрите на шкалу и живую расшифровку. До выдачи разрешения браузер может скрывать названия устройств. Кнопка «Только уровень звука» позволяет отдельно проверить вход. Во время пробы предварительный текст может измениться. Распознавание непрерывно добавляет слова в очередь уже из промежуточного текста. Название цвета завершает пробу, остальные слова удаляются из очереди без смены стимула. При тишине или сбое связи тот же стимул остаётся на экране. Повторите название цвета, когда микрофон слушает.</p>
         <p>Если браузер управляет микрофоном самостоятельно, выберите нужное устройство в настройках браузера или системы и укажите «Системный вход распознавания». При сбое устройство можно сменить прямо под расшифровкой.</p>
         <p>Разрешите сайту доступ к микрофону. Некоторые браузеры передают звук своему сервису распознавания и требуют интернет. Страница сохраняет текст ответа в протоколе сеанса. Аудиозапись в CSV отсутствует.</p>
@@ -2118,11 +2112,11 @@ const Stroop = (() => {
     const opt = document.createElement('option'); opt.value = value; opt.textContent = label; return opt;
   }
   async function listMicrophones() {
-    if (!media?.enumerateDevices) return;
+    if (!microphoneAllowed() || !media?.enumerateDevices) return;
     const version = ++listVersion;
     let devices;
     try { devices = await media.enumerateDevices(); } catch { return; }
-    if (version !== listVersion) return;
+    if (version !== listVersion || !microphoneAllowed()) return;
     const defaultName = devices.find(d => d.kind === 'audioinput' && d.deviceId === 'default')?.label;
     const opts = [option('', defaultName ? `По умолчанию · ${defaultName}` : 'По умолчанию')];
     const listed = new Set(['', 'default', SYSTEM_INPUT]);
@@ -2320,6 +2314,7 @@ const Stroop = (() => {
     updateCheckButtons(); micMessage(message, true);
   }
   async function startPreview(kind) {
+    if (!microphoneAllowed()) return;
     stopPreview(true);
     const task = {kind}; check = task;
     updateCheckButtons();
@@ -2386,6 +2381,32 @@ const Stroop = (() => {
     }
   }
   function chooseMode() { return $('settings').elements.mode.value; }
+  function microphoneAllowed() {
+    if (page === 'setup') return chooseMode() === 'voice' && $('enableMicrophone').checked;
+    return (page === 'run' || page === 'gate') && session?.mode === 'voice' && session.microphoneEnabled === true;
+  }
+  function voiceWithoutMicrophone() {
+    return session?.mode === 'voice' && !session.microphoneEnabled;
+  }
+  function startSeriesTiming(t) {
+    if (!voiceWithoutMicrophone()) return;
+    const timings = session.seriesTimings, last = timings[timings.length - 1];
+    if (!last || last.end !== null) timings.push({phase, start:t, end:null});
+  }
+  function stopSeriesTiming(t = performance.now()) {
+    const timings = session?.seriesTimings;
+    const last = timings?.[timings.length - 1];
+    if (last && last.end === null) last.end = Math.max(last.start, t);
+  }
+  function viewingTimes() {
+    const times = {};
+    for (const key of ['practice', 'main']) {
+      const segments = session.seriesTimings.filter(segment => segment.phase === key && segment.end !== null);
+      times[key] = segments.length ? segments.reduce((sum, segment) => sum + segment.end - segment.start, 0) : null;
+    }
+    times.total = times.practice === null && times.main === null ? null : (times.practice || 0) + (times.main || 0);
+    return times;
+  }
   const russianPlural = new Intl.PluralRules('ru');
   function counted(n, forms) {
     return n + ' ' + (forms[russianPlural.select(n)] || forms.many);
@@ -2422,16 +2443,18 @@ const Stroop = (() => {
     $('frameOption').hidden = !board;
     $('numbersOption').hidden = !board;
     const voice = chooseMode() === 'voice';
-    $('voiceUnavailable').hidden = !voice || !!Recognition;
+    const microphone = voice && $('enableMicrophone').checked;
+    $('voiceMicOption').hidden = $('voiceMicHint').hidden = !voice;
+    $('voiceUnavailable').hidden = !microphone || !!Recognition;
     if (page === 'setup') {
-      if (voice) {
+      if (microphone) {
         if ($('micPanel').hidden || $('micPanel').parentElement !== $('micSetupSlot')) mountMic('micSetupSlot');
       } else {
         if (check || input || inputRequest) stopPreview();
         $('micPanel').hidden = true;
       }
     }
-    $('beginBtn').disabled = voice && !Recognition;
+    $('beginBtn').disabled = microphone && !Recognition;
     $('settingError').hidden = true;
   }
   $('settings').addEventListener('input', refreshSettings);
@@ -2468,9 +2491,10 @@ const Stroop = (() => {
     const c = standard ? standardSequence.congruent : $('nCong').valueAsNumber;
     const i = standard ? standardSequence.incongruent : $('nIncong').valueAsNumber;
     const mode = chooseMode();
+    const microphoneEnabled = mode === 'voice' && $('enableMicrophone').checked;
     const invalidCounts = ![c, i].every(n => Number.isInteger(n) && n >= 0 && n <= 10000) || c + i < 1;
-    if (!name || invalidCounts || (mode === 'voice' && !Recognition)) {
-      $('settingError').textContent = !name ? 'Введите имя участника.' : invalidCounts ? 'Задайте хотя бы одно слово. Каждое количество должно быть целым числом от 0 до 10 000.' : 'Выберите браузер с распознаванием речи или режим мыши.';
+    if (!name || invalidCounts || (microphoneEnabled && !Recognition)) {
+      $('settingError').textContent = !name ? 'Введите имя участника.' : invalidCounts ? 'Задайте хотя бы одно слово. Каждое количество должно быть целым числом от 0 до 10 000.' : 'Снимите галочку включения микрофона или выберите браузер с распознаванием речи.';
       $('settingError').hidden = false;
       (!name ? $('participant') : $('nCong')).focus();
       return;
@@ -2481,8 +2505,9 @@ const Stroop = (() => {
     const background = $('stimulusBackground').value === 'white' ? 'white' : 'black';
     const showFrame = presentation === 'board' && $('showFrame').checked;
     const showNumbers = $('showNumbers').checked;
-    stopPreview(mode === 'voice' && trackSupported === true);
-    session = {id, name, mode, c, i, variant, presentation, background, showFrame, showNumbers, start: new Date().toISOString(), end: null,
+    stopPreview(microphoneEnabled && trackSupported === true);
+    session = {id, name, mode, c, i, variant, presentation, background, showFrame, showNumbers, microphoneEnabled,
+      seriesTimings:[], start: new Date().toISOString(), end: null,
       series: Stroop.makeSeries(c, i, variant), rows: [], completed: false, practiceEndedEarly: false};
     $('runVoice').open = false;
     stopVoiceSession();
@@ -2549,7 +2574,7 @@ const Stroop = (() => {
     }
   }
   function advance(previous = null) {
-    if (check) stopPreview(session.mode === 'voice' && trackSupported === true);
+    if (check) stopPreview(session.microphoneEnabled && trackSupported === true);
     if (position === session.series[phase].length) {
       if (phase === 'main') { finishSession(true); return; }
       phase = 'main'; position = 0;
@@ -2565,17 +2590,19 @@ const Stroop = (() => {
     trial = item; step = 'presenting';
     showPage('run');
     $('runPage').classList.toggle('show-board', useBoard);
+    const hideProgress = useBoard && !session.showFrame;
+    $('trialCounter').hidden = $('progressTrack').hidden = hideProgress;
     $('stimulusBoard').classList.toggle('with-frame', session.showFrame);
     $('stimulusBoard').hidden = !useBoard;
     $('field').hidden = useBoard;
     $('pad').hidden = voice;
-    $('runVoice').hidden = !voice;
+    $('runVoice').hidden = !voice || !session.microphoneEnabled;
     // Update the visible stimulus, its counter, its response geometry, and its time origin in one paint.
     frame = requestAnimationFrame(() => {
       frame = null;
       if (trial !== item || page !== 'run') return;
       if (document.hidden) {
-        if (voice && (!voiceReady || retryStreak > 0)) holdVoiceForSettings();
+        if (voiceRun() && (!voiceReady || retryStreak > 0)) holdVoiceForSettings();
         else interrupt('Вкладка была скрыта.');
         return;
       }
@@ -2588,6 +2615,9 @@ const Stroop = (() => {
       else showSingle(item.spec);
       const prompt = (voice ? 'Назовите ' : 'Выберите ') + (item.spec.word ? 'цвет букв.' : 'цвет квадрата.');
       $('runHint').textContent = useBoard ? prompt + ' Идите слева направо, сверху вниз.' : prompt;
+      if (voiceWithoutMicrophone()) $('runHint').textContent += phase === 'practice'
+        ? ' Микрофон выключен. Закончив тренировку, нажмите «К основной серии».'
+        : ' Микрофон выключен. Закончив серию, нажмите «Завершить сеанс».';
       const feedback = previous?.phase === 'practice' && phase === 'practice';
       $('practiceNote').hidden = !feedback;
       if (feedback) $('practiceNote').textContent = previous.correct ? 'Предыдущий ответ верный.' : `В предыдущей пробе правильный ответ — ${colors[previous.spec.ink].name.toLowerCase()}.`;
@@ -2600,13 +2630,14 @@ const Stroop = (() => {
         for (const btn of answers) item.rects[btn.dataset.color] = rectOf(btn);
       }
       item.onset = performance.now(); step = 'active';
+      startSeriesTiming(item.onset);
       if (useBoard) {
         boardShownAt ??= item.onset;
         item.boardShownAt = boardShownAt;
       }
       if (!voice && lastMouse) item.path.push({t:item.onset,x:lastMouse.x,y:lastMouse.y,kind:'origin'});
-      if (voice && !speech && retryTimer === null) listenForAnswers();
-      if (voice) processVoiceWords();
+      if (voiceRun() && !speech && retryTimer === null) listenForAnswers();
+      if (voiceRun()) processVoiceWords();
     });
   }
   let lastDown = null;
@@ -2675,7 +2706,7 @@ const Stroop = (() => {
     'aborted': 'Браузер прервал запись ответа.'
   };
   function voiceRun() {
-    return page === 'run' && session?.mode === 'voice' && !!trial;
+    return page === 'run' && session?.mode === 'voice' && session.microphoneEnabled === true && !!trial;
   }
   function activeVoiceTrial(t) {
     return voiceRun() && step === 'active' && t >= trial.onset ? trial : null;
@@ -2895,6 +2926,7 @@ const Stroop = (() => {
     position++; advance(row);
   }
   function recordInterruption(reason) {
+    if (voiceWithoutMicrophone()) { stopSeriesTiming(); trial = null; return; }
     if (trial?.onset != null) storeTrial('interrupted', performance.now(), null, reason);
     else trial = null;
   }
@@ -2905,12 +2937,12 @@ const Stroop = (() => {
     if (page !== 'run' || event.currentTarget.dataset.phase !== phase || event.detail > 1) return;
     if (phase === 'main') {
       recordInterruption('Сеанс завершён досрочно по запросу участника.');
-      finishSession(false);
+      finishSession(voiceWithoutMicrophone());
       return;
     }
     recordInterruption('Тренировка завершена досрочно по запросу участника.');
     clearClocks(); stopVoiceSession();
-    session.practiceEndedEarly = true;
+    session.practiceEndedEarly = !voiceWithoutMicrophone();
     phase = 'main'; position = 0;
     advance();
   });
@@ -2919,12 +2951,14 @@ const Stroop = (() => {
     recordInterruption(reason);
     clearClocks(); stopVoiceSession(); stopPreview();
     step = 'gate'; showPage('gate');
-    if (session.mode === 'voice') {
+    if (session.mode === 'voice' && session.microphoneEnabled) {
       mountMic('gateMicSlot'); micMessage(); caption('setupCaption', 'Ожидание проверки', 'empty');
     }
     $('gateContext').textContent = `${phases[phase]} · ${modes[session.mode]}`;
     $('gateTitle').textContent = 'Сеанс на паузе'; $('gateText').textContent = reason;
-    $('gateDetail').textContent = 'После продолжения незавершённый стимул будет предъявлен заново.';
+    $('gateDetail').textContent = voiceWithoutMicrophone()
+      ? 'После продолжения показ серии возобновится. Время на паузе не учитывается.'
+      : 'После продолжения незавершённый стимул будет предъявлен заново.';
     $('gatePrimary').textContent = 'Продолжить'; $('gateTitle').focus({preventScroll:true});
   }
   $('pauseBtn').addEventListener('click', () => interrupt('Пауза по запросу участника.'));
@@ -2959,6 +2993,7 @@ const Stroop = (() => {
   $('gatePrimary').addEventListener('click', () => { if (page === 'gate') advance(); });
   $('gateEnd').addEventListener('click', () => finishSession(phase === 'main' && position === session.series.main.length));
   function finishSession(completed) {
+    stopSeriesTiming();
     clearClocks(); stopPreview(); stopVoiceSession(); trial = null; step = 'results';
     session.completed = completed; session.end = new Date().toISOString();
     showPage('result');
@@ -2999,8 +3034,18 @@ const Stroop = (() => {
     const formatName = presentations[session.presentation];
     const frameNote = session.presentation === 'board' ? (session.showFrame ? ' · Рамка включена' : ' · Рамка отключена') : '';
     const numbersNote = session.presentation === 'board' && session.showNumbers === false ? ' · Номера отключены' : '';
+    const microphoneNote = session.mode === 'voice' ? (session.microphoneEnabled ? ' · Микрофон включён' : ' · Без микрофона') : '';
     const backgroundName = backgroundNames[session.background];
-    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]} · ${sequenceName(session.variant)} · ${formatName}${frameNote}${numbersNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'} · Основная серия — ${s.all.finished} из ${target}`;
+    const progressNote = voiceWithoutMicrophone() ? '' : ` · Основная серия — ${s.all.finished} из ${target}`;
+    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]}${microphoneNote} · ${sequenceName(session.variant)} · ${formatName}${frameNote}${numbersNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'}${progressNote}`;
+    if (voiceWithoutMicrophone()) {
+      const times = viewingTimes();
+      const timing = card('Время прохождения', 'Активное время показа без пауз. Микрофон был выключен; отдельные ответы и ошибки не регистрировались.');
+      timing.append(table(['Тренировка', 'Основная серия', 'Всего'], [['duration', 'Длительность', 'с']],
+        [times.practice, times.main, times.total].map(value => ({duration:value === null ? null : value / 1000}))));
+      out.append(timing);
+      return;
+    }
     const kpis = node('div', '', 'kpis');
     for (const [label, value, unit, signed] of [['Эффект Струпа',s.effects.delta,' мс',true],['Точность',s.all.accuracy,' %',false],['Ошибки',s.all.errors,'',false]]) {
       const kpi = node('div', '', 'card kpi');
@@ -3039,12 +3084,18 @@ const Stroop = (() => {
       lines.push(keys.map(k => Stroop.csvCell(row[k] ?? base[k])).join(';'));
       if (lines.length >= 512) { chunks.push(lines.join('\r\n') + '\r\n'); lines = []; }
     }
+    function finishCsv() {
+      if (lines.length) chunks.push(lines.join('\r\n') + '\r\n');
+      return new Blob(chunks, {type:'text/csv;charset=utf-8'});
+    }
     const boardMode = session.presentation === 'board';
     const meta = [
       ['Начало сеанса (UTC)',session.start], ['Конец сеанса (UTC)',session.end], ['План совпадающих',session.c],
       ['План несовпадающих',session.i], ['План тренировочных',10],
       ['Завершён по плану',session.completed && !session.practiceEndedEarly ? 'Да' : 'Нет'],
       ['Досрочный переход к основной серии',session.practiceEndedEarly ? 'Да' : 'Нет'],
+      ['Микрофон и распознавание',session.mode === 'voice' ? (session.microphoneEnabled ? 'Включены' : 'Отключены') : null],
+      ['Учёт времени без микрофона',voiceWithoutMicrophone() ? 'От появления стимулов до перехода или завершения серии. Паузы исключены. Отдельные ответы и ошибки не регистрируются.' : null],
       ['Браузер',navigator.userAgent], ['Отсчёт часов страницы (UTC)',isoAt(0)],
       ['Вариант последовательности',session.variant], ['Порядок стимулов',sequenceName(session.variant)],
       ['Версия последовательностей',session.variant === standardSequence.id ? standardSequence.revision : Stroop.sequenceRevision],
@@ -3054,19 +3105,30 @@ const Stroop = (() => {
       ['Рамка текущего стимула',boardMode ? (session.showFrame ? 'Включена' : 'Отключена') : null],
       ['Номера стимулов',boardMode ? (session.showNumbers === false ? 'Отключены' : 'Включены') : null],
       ['Метод предъявления',boardMode ? 'Проба начинается в момент, когда стимул становится текущим в кадре браузера' : 'Проба начинается с появления стимула в кадре браузера'],
-      ['Время ответа',session.mode === 'mouse' ? 'От начала пробы до клика' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
-      ['Приём речевых ответов','Непрерывное распознавание добавляет все слова в очередь уже из промежуточного текста. Первое слово удаляется: красный, жёлтый, синий или зелёный завершает пробу, другое слово сохраняет текущий стимул. Каждое обновление текста проверяется сразу, включая исправление пропущенного слова без изменения числа слов. Уже зачтённые цвета не повторяют ответ.'],
-      ['Окончательный текст','Финал распознавания записывается отдельно от принятия ответа. Если финал не получен или поступил до предъявления текущего стимула, задержка до финала остаётся пустой.'],
-      ['Переход между стимулами','На ближайшем кадре после ответа, включая переход от квадратов к словам'],
+      ['Время ответа',voiceWithoutMicrophone() ? 'Сохраняется длительность показа серии; время отдельных ответов не измеряется.' : session.mode === 'mouse' ? 'От начала пробы до клика' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
+      ['Приём речевых ответов',session.microphoneEnabled ? 'Непрерывное распознавание добавляет все слова в очередь уже из промежуточного текста. Первое слово удаляется: красный, жёлтый, синий или зелёный завершает пробу, другое слово сохраняет текущий стимул. Каждое обновление текста проверяется сразу, включая исправление пропущенного слова без изменения числа слов. Уже зачтённые цвета не повторяют ответ.' : null],
+      ['Окончательный текст',session.microphoneEnabled ? 'Финал распознавания записывается отдельно от принятия ответа. Если финал не получен или поступил до предъявления текущего стимула, задержка до финала остаётся пустой.' : null],
+      ['Переход между стимулами',voiceWithoutMicrophone() ? 'Отсутствует; переход к основной серии и завершение показа выполняются кнопками.' : 'На ближайшем кадре после ответа, включая переход от квадратов к словам'],
       ['Восстановление распознавания','Стимул и начало отсчёта сохраняются. Технические события и нераспознанные фразы записываются отдельно от ошибок выбора.'],
       ['Акустическая оценка','При отсутствии speechstart допускается один подъём сигнала выше −45 дБ длительностью от 20 мс после не менее 100 мс ниже −51 дБ.'],
       ['Начало подхода','Первое смещение последней строго убывающей по расстоянию серии до окончательного входа в выбранный прямоугольник'],
-      ['Сводки времени','Только правильные ответы с доступной меткой. Выборочное стандартное отклонение. Тренировка отдельно.'],
-      ['Точность','Правильные / все завершённые ответы × 100. Пропуски и прерывания отдельно.'],
+      ['Сводки времени',voiceWithoutMicrophone() ? 'Длительность тренировки, основной серии и суммарное время показа, без пауз.' : 'Только правильные ответы с доступной меткой. Выборочное стандартное отклонение. Тренировка отдельно.'],
+      ['Точность',voiceWithoutMicrophone() ? 'Не измеряется: отдельные ответы не регистрируются.' : 'Правильные / все завершённые ответы × 100. Пропуски и прерывания отдельно.'],
       ['Эффект Струпа','Среднее время (несовпадающие) минус среднее время (совпадающие)'],
       ['Координаты','CSS-пиксели от левого верхнего угла видимой области страницы']
     ];
     for (const [metric,value] of meta) add({type:'сеанс',metric,value});
+    if (voiceWithoutMicrophone()) {
+      const times = viewingTimes();
+      for (const key of ['practice', 'main', 'total']) add({type:'итог времени',phase:phases[key] || 'Весь сеанс',
+        metric:'Активное время показа',value:times[key],unit:'мс'});
+      for (const segment of session.seriesTimings) {
+        if (segment.end === null) continue;
+        add({type:'показ серии',phase:phases[segment.phase],onset:segment.start,onsetUTC:isoAt(segment.start),
+          t:segment.end,finishUTC:isoAt(segment.end),metric:'Длительность непрерывного показа',value:segment.end - segment.start,unit:'мс'});
+      }
+      return finishCsv();
+    }
     for (const row of session.rows) {
       const common = {phase:phases[row.phase],number:row.number,attempt:row.attemptNo,condition:conditionNames[row.spec.kind]};
       const rect = row.rects[row.selected];
@@ -3087,8 +3149,7 @@ const Stroop = (() => {
       for (const [key,metric,unit] of metrics) add({type:'итог',phase:phases[series],condition:conditionNames[condition],metric,unit,value:summary[key]});
     }
     for (const [key,metric,unit] of Stroop.effectMetrics) add({type:'контраст',phase:phases.main,condition:'Несовпадающие относительно совпадающих',metric,unit,value:stats.effects[key]});
-    if (lines.length) chunks.push(lines.join('\r\n') + '\r\n');
-    return new Blob(chunks, {type:'text/csv;charset=utf-8'});
+    return finishCsv();
   }
   $('csvBtn').addEventListener('click', () => {
     const blob = csvBlob(), url = URL.createObjectURL(blob), a = document.createElement('a');
