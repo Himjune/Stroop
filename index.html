@@ -416,7 +416,7 @@
       }
       .presentation-fields {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
         gap: 12px;
       }
       .outline-option {
@@ -556,14 +556,32 @@
       .example-change:hover {
         background: #3d4353;
       }
+      .stimulus-surface {
+        --stimulus-fill: #000;
+        --stimulus-border: #363636;
+        --stimulus-grid: #343434;
+        --stimulus-number: #bfbfbf;
+        --stimulus-frame: #f5f5f5;
+        --stimulus-text-shadow: none;
+        --stimulus-square-outline: none;
+      }
+      .stimulus-surface[data-background="white"] {
+        --stimulus-fill: #fff;
+        --stimulus-border: #dcdcdc;
+        --stimulus-grid: #e6e6e6;
+        --stimulus-number: #626262;
+        --stimulus-frame: #363636;
+        --stimulus-text-shadow: -.75px 0 #555, .75px 0 #555, 0 -.75px #555, 0 .75px #555;
+        --stimulus-square-outline: 1px solid #626262;
+      }
       .specimen {
         height: 139px;
         position: relative;
         display: grid;
         place-items: center;
         margin: 10px 20px 11px;
-        background-image: radial-gradient(#41495c 0.8px,transparent 0.9px);
-        background-size: 15px 15px;
+        background: var(--stimulus-fill);
+        border-radius: 9px;
         isolation: isolate;
       }
       .specimen strong {
@@ -571,6 +589,7 @@
         font-weight: 680;
         letter-spacing: -.05em;
         line-height: 1.15;
+        text-shadow: var(--stimulus-text-shadow);
       }
       .crop {
         position: absolute;
@@ -806,8 +825,8 @@
       }
       .trial-field {
         height: clamp(132px,25vh,220px);
-        background: #242424;
-        color: #bababa;
+        background: var(--stimulus-fill);
+        border: 1px solid var(--stimulus-border);
         border-radius: 15px;
         display: grid;
         place-items: center;
@@ -821,11 +840,13 @@
         font-weight: 680;
         line-height: 1.1;
         letter-spacing: -.035em;
+        text-shadow: var(--stimulus-text-shadow);
       }
       .trial-square {
         width: clamp(55px,9vh,78px);
         height: clamp(55px,9vh,78px);
         border-radius: 0;
+        outline: var(--stimulus-square-outline);
       }
       .stimulus-board {
         max-block-size: clamp(152px, calc(100vh - 300px), 540px);
@@ -834,8 +855,8 @@
         overflow: auto;
         overscroll-behavior: contain;
         scrollbar-gutter: stable;
-        background: #fff;
-        border: 1px solid #dcdcdc;
+        background: var(--stimulus-fill);
+        border: 1px solid var(--stimulus-border);
         border-radius: 15px;
       }
       .stimulus-board:focus-visible {
@@ -860,21 +881,21 @@
         place-items: center;
         min-height: 45px;
         padding: 13px 3px 4px;
-        background: #fff;
+        background: var(--stimulus-fill);
         border: 2px solid transparent;
         border-radius: 7px;
-        box-shadow: inset 0 0 0 1px #e6e6e6;
+        box-shadow: inset 0 0 0 1px var(--stimulus-grid);
         user-select: none;
       }
       .stimulus-board.with-frame .stimulus-cell[aria-current="true"] {
-        border-color: #363636;
+        border-color: var(--stimulus-frame);
         box-shadow: none;
       }
       .stimulus-number {
         position: absolute;
         top: 3px;
         inset-inline-start: 5px;
-        color: #626262;
+        color: var(--stimulus-number);
         font-size: .75rem;
         line-height: 1;
         font-variant-numeric: tabular-nums;
@@ -886,13 +907,13 @@
         line-height: 1.1;
         text-align: center;
         overflow-wrap: anywhere;
-        text-shadow: -.75px 0 #555, .75px 0 #555, 0 -.75px #555, 0 .75px #555;
+        text-shadow: var(--stimulus-text-shadow);
       }
       .stimulus-color {
         width: 22px;
         height: 22px;
         background: var(--stimulus-ink);
-        outline: 1px solid #626262;
+        outline: var(--stimulus-square-outline);
       }
       .run-hint {
         font-size: .94rem;
@@ -1362,11 +1383,20 @@
       }
       .mic-panel {
         margin-top: 15px;
-        padding: 16px;
         border: 1px solid var(--line);
         border-radius: 12px;
         background: #f9f9fc;
       }
+      .voice-details > summary {
+        padding: 10px 14px;
+        color: var(--ink);
+        font-size: .9rem;
+        font-weight: 650;
+        cursor: pointer;
+      }
+      .mic-panel-content { padding: 0 16px 16px; }
+      .mic-panel-content > .field-hint:first-child { margin: 0 0 12px; }
+      .voice-notice { margin-inline-start: 8px; color: #873941; font-size: .83rem; }
       .mic-label-row, .caption-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 5px 12px; }
       .mic-label-row button { padding: 3px 0; color: var(--muted); font-size: .82rem; }
       .presentation-fields select, .mic-panel select, .voice-recovery select {
@@ -1408,7 +1438,9 @@
       .caption-text[data-stage="empty"] { color: var(--muted); font-weight: 400; }
       .mic-panel p.field-hint { margin: 9px 0 0; font-size: .875rem; }
       .mic-panel .mic-error { color: #873941; }
-      .run-voice { max-width: 535px; margin: 8px auto 0; }
+      .run-voice { max-width: 535px; margin: 8px auto 0; border: 1px solid #ddd; border-radius: 12px; background: #fafafa; }
+      .run-voice-content { padding: 0 14px 12px; }
+      .run-voice .voice-status { margin-top: 0; }
       .run-voice .live-caption { border-color: #9c9c9c; }
       .run-voice .mic-meter { margin-top: 8px; }
     </style>
@@ -1483,26 +1515,30 @@
                   </span>
                 </label>
               </div>
-              <p id="voiceHint" class="field-hint" hidden></p>
+              <p id="voiceUnavailable" class="field-hint" hidden>В этом браузере нет распознавания речи. Откройте страницу в браузере с поддержкой Web Speech API или выберите мышь.</p>
             </fieldset>
             <div id="micSetupSlot">
-              <section class="mic-panel" id="micPanel" aria-label="Настройки микрофона" hidden>
-                <div class="mic-label-row"><label for="micDevice" class="field-label">Микрофон</label><button type="button" class="quiet-link" id="refreshMics">Обновить список</button></div>
-                <div class="select-wrap"><select id="micDevice" aria-describedby="micRouteHint">
-                  <option value="">По умолчанию</option>
-                  <option value="@browser">Системный вход распознавания</option>
-                </select></div>
-                <p id="micRouteHint" class="field-hint"></p>
-                <div class="mic-actions">
-                  <button type="button" class="secondary" id="checkSpeech">Проверить микрофон</button>
-                  <button type="button" class="text-btn" id="checkLevel">Только уровень звука</button>
-                  <button type="button" class="secondary" id="stopCheck" hidden>Остановить проверку</button>
+              <details class="mic-panel voice-details" id="micPanel" hidden>
+                <summary>Микрофон и распознавание</summary>
+                <div class="mic-panel-content">
+                  <p class="field-hint">Разрешите доступ к микрофону. Браузер может передавать звук своему сервису распознавания.</p>
+                  <div class="mic-label-row"><label for="micDevice" class="field-label">Микрофон</label><button type="button" class="quiet-link" id="refreshMics">Обновить список</button></div>
+                  <div class="select-wrap"><select id="micDevice" aria-describedby="micRouteHint">
+                    <option value="">По умолчанию</option>
+                    <option value="@browser">Системный вход распознавания</option>
+                  </select></div>
+                  <p id="micRouteHint" class="field-hint"></p>
+                  <div class="mic-actions">
+                    <button type="button" class="secondary" id="checkSpeech">Проверить микрофон</button>
+                    <button type="button" class="text-btn" id="checkLevel">Только уровень звука</button>
+                    <button type="button" class="secondary" id="stopCheck" hidden>Остановить проверку</button>
+                  </div>
+                  <div class="mic-meter"><label for="setupLevel">Уровень входа</label><progress id="setupLevel" max="100" value="0"></progress><span class="meter-value" id="setupLevelText">—</span></div>
+                  <div class="live-caption"><span class="caption-title">Живая расшифровка</span><span class="caption-text" id="setupCaption" data-stage="empty" aria-live="polite" aria-atomic="true">Ожидание проверки</span></div>
+                  <p id="micMessage" class="field-hint" role="status"></p>
+                  <a id="micTab" class="quiet-link" href="index.html" rel="noopener" target="_blank" hidden>Открыть в отдельной вкладке</a>
                 </div>
-                <div class="mic-meter"><label for="setupLevel">Уровень входа</label><progress id="setupLevel" max="100" value="0"></progress><span class="meter-value" id="setupLevelText">—</span></div>
-                <div class="live-caption"><span class="caption-title">Живая расшифровка</span><span class="caption-text" id="setupCaption" data-stage="empty" aria-live="polite" aria-atomic="true">Ожидание проверки</span></div>
-                <p id="micMessage" class="field-hint" role="status"></p>
-                <a id="micTab" class="quiet-link" href="index.html" rel="noopener" target="_blank" hidden>Открыть в отдельной вкладке</a>
-              </section>
+              </details>
             </div>
             <div class="counts-field">
               <h3>Стимулы основной серии</h3>
@@ -1549,6 +1585,15 @@
                     </select>
                   </div>
                 </div>
+                <div>
+                  <label class="sub-label" for="stimulusBackground">Фон стимулов</label>
+                  <div class="select-wrap">
+                    <select id="stimulusBackground">
+                      <option value="black">Чёрный</option>
+                      <option value="white">Белый</option>
+                    </select>
+                  </div>
+                </div>
               </div>
               <label class="outline-option" id="frameOption" hidden>
                 <input id="showFrame" type="checkbox" checked>
@@ -1566,7 +1611,7 @@
                 <h2 id="exampleTitle">Пример стимула</h2>
                 <button class="example-change" type="button" id="changeExample">Сменить пример</button>
               </div>
-              <div class="specimen">
+              <div class="specimen stimulus-surface" id="exampleSurface">
                 <i class="crop tl"></i>
                 <i class="crop tr"></i>
                 <i class="crop bl"></i>
@@ -1613,7 +1658,7 @@
             <span class="down-icon" aria-hidden="true"></span>Скачать HTML</a>
         </div>
       </section>
-      <section id="runPage" class="run-wrap" hidden aria-labelledby="phaseTitle">
+      <section id="runPage" class="run-wrap stimulus-surface" hidden aria-labelledby="phaseTitle">
         <div class="run-head">
           <h1 id="phaseTitle">Тренировка</h1>
           <span class="counter" id="trialCounter"></span>
@@ -1635,15 +1680,18 @@
           <button class="answer" data-color="yellow" type="button">Жёлтый</button>
           <button class="answer" data-color="blue" type="button">Синий</button>
         </div>
-        <div class="voice-status" id="voiceStatus" role="status" hidden></div>
-        <div id="runVoice" class="run-voice" hidden>
-          <div class="live-caption"><div class="caption-head"><span id="runCaptionTitle" class="caption-title">Живая расшифровка</span><span class="caption-title" id="runMicName"></span></div><span class="caption-text" id="runCaption" data-stage="empty" aria-live="polite" aria-atomic="true">Ожидание речи</span></div>
-          <div id="voiceRecovery" class="voice-recovery" hidden>
-            <label for="runDevice">Микрофон</label>
-            <div class="recovery-actions"><div class="select-wrap"><select id="runDevice"><option value="">По умолчанию</option><option value="@browser">Системный вход распознавания</option></select></div><button id="retryVoice" class="secondary" type="button">Подключить снова</button></div>
+        <details id="runVoice" class="run-voice voice-details" hidden>
+          <summary>Микрофон и распознавание <span class="voice-notice" id="voiceNotice" role="status" hidden>Нужно проверить микрофон</span></summary>
+          <div class="run-voice-content">
+            <div class="voice-status" id="voiceStatus" role="status"></div>
+            <div class="live-caption"><div class="caption-head"><span id="runCaptionTitle" class="caption-title">Живая расшифровка</span><span class="caption-title" id="runMicName"></span></div><span class="caption-text" id="runCaption" data-stage="empty" aria-live="polite" aria-atomic="true">Ожидание речи</span></div>
+            <div id="voiceRecovery" class="voice-recovery" hidden>
+              <label for="runDevice">Микрофон</label>
+              <div class="recovery-actions"><div class="select-wrap"><select id="runDevice"><option value="">По умолчанию</option><option value="@browser">Системный вход распознавания</option></select></div><button id="retryVoice" class="secondary" type="button">Подключить снова</button></div>
+            </div>
+            <div class="mic-meter" id="runMeter" hidden><label for="trialLevel">Уровень входа</label><progress id="trialLevel" max="100" value="0"></progress><span class="meter-value" id="trialLevelText">—</span></div>
           </div>
-          <div class="mic-meter" id="runMeter" hidden><label for="trialLevel">Уровень входа</label><progress id="trialLevel" max="100" value="0"></progress><span class="meter-value" id="trialLevelText">—</span></div>
-        </div>
+        </details>
         <p id="practiceNote" class="practice-note" hidden></p>
       </section>
       <section id="gatePage" class="center-wrap" hidden>
@@ -1688,7 +1736,7 @@
           <li>Кнопка «К основной серии» позволяет закончить тренировку раньше. В основной серии «Завершить сеанс» открывает результаты по полученным ответам.</li>
         </ol>
         <h3>Голосовой режим</h3>
-        <p>Выберите устройство и нажмите «Проверить микрофон». Скажите несколько слов и посмотрите на шкалу и живую расшифровку. До выдачи разрешения браузер может скрывать названия устройств. Кнопка «Только уровень звука» позволяет отдельно проверить вход. Во время пробы предварительный текст может измениться. Проба заканчивается, когда браузер подтвердит одно из четырёх названий цвета. При тишине, сбое связи или неразборчивой фразе тот же стимул остаётся на экране. Повторите название цвета, когда микрофон слушает.</p>
+        <p>Разверните «Микрофон и распознавание», выберите устройство и нажмите «Проверить микрофон». Скажите несколько слов и посмотрите на шкалу и живую расшифровку. До выдачи разрешения браузер может скрывать названия устройств. Кнопка «Только уровень звука» позволяет отдельно проверить вход. Во время пробы предварительный текст может измениться. Проба заканчивается, когда браузер подтвердит одно из четырёх названий цвета. При тишине, сбое связи или неразборчивой фразе тот же стимул остаётся на экране. Повторите название цвета, когда микрофон слушает.</p>
         <p>Если браузер управляет микрофоном самостоятельно, выберите нужное устройство в настройках браузера или системы и укажите «Системный вход распознавания». При сбое устройство можно сменить прямо под расшифровкой.</p>
         <p>Разрешите сайту доступ к микрофону. Некоторые браузеры передают звук своему сервису распознавания и требуют интернет. Страница сохраняет текст ответа в протоколе сеанса. Аудиозапись в CSV отсутствует.</p>
         <details class="method" id="methodDetails">
@@ -1853,11 +1901,13 @@ const Stroop = (() => {
   const phases = {practice: 'Тренировка', main: 'Основная серия'};
   const modes = {mouse: 'Мышью', voice: 'Голосом'};
   const presentations = {single: 'По одному', board: 'Все сразу'};
+  const backgroundNames = {black: 'Чёрный', white: 'Белый'};
   const outcomes = {answer: 'Ответ', skipped: 'Пропуск', interrupted: 'Прерывание'};
   let session = null, trial = null, phase = 'practice', position = 0, step = 'setup', page = 'setup';
   let lastMouse = null, retryTimer = null, watchdog = null, frame = null, speech = null;
   let voiceReady = false, retryStreak = 0, lastVoiceInput = null, permissionWatch = null;
   let waitingInBackground = false;
+  let backgroundSelected = false;
   let renderedBoard = null, activeCell = null, boardShownAt = null;
   const attempts = new Map();
   function clock(event) {
@@ -1875,6 +1925,7 @@ const Stroop = (() => {
     for (const id of ['setup', 'run', 'gate', 'result']) $(id + 'Page').hidden = id !== which;
     document.body.classList.toggle('testing', running);
     document.body.classList.toggle('showing-board', running && session.presentation === 'board');
+    if (running) $('runPage').dataset.background = session.background;
     $('helpBtn').hidden = running || which === 'gate';
     $('runActions').hidden = !running;
     if (!running) boardShownAt = null;
@@ -2198,6 +2249,7 @@ const Stroop = (() => {
   function mountMic(slot) {
     const panel = $('micPanel');
     if (panel.parentElement !== $(slot)) $(slot).append(panel);
+    panel.open = false;
     panel.hidden = false; explainRoute(); updateCheckButtons();
     void listMicrophones();
   }
@@ -2212,17 +2264,21 @@ const Stroop = (() => {
   function counted(n, forms) {
     return n + ' ' + (forms[russianPlural.select(n)] || forms.many);
   }
-  function refreshSettings() {
+  function refreshSettings(event) {
     const c = $('nCong').valueAsNumber, i = $('nIncong').valueAsNumber;
     const valid = [c, i].every(n => Number.isInteger(n) && n >= 0 && n <= 10000);
     const total = valid ? c + i : null;
     $('planMain').textContent = total ?? '—';
     const n = (total ?? 0) + 10;
     $('planTotal').textContent = valid ? counted(n, {one:'стимул', few:'стимула', many:'стимулов'}) : '—';
-    $('frameOption').hidden = $('presentation').value !== 'board';
+    const board = $('presentation').value === 'board';
+    const background = $('stimulusBackground');
+    if (event?.target === background) backgroundSelected = true;
+    if (!backgroundSelected) background.value = board ? 'white' : 'black';
+    $('exampleSurface').dataset.background = background.value;
+    $('frameOption').hidden = !board;
     const voice = chooseMode() === 'voice';
-    $('voiceHint').hidden = !voice;
-    $('voiceHint').textContent = Recognition ? 'Произносите по одному названию цвета. Разрешите доступ к микрофону. Браузер может передавать звук своему сервису распознавания.' : 'В этом браузере нет распознавания речи. Откройте страницу в браузере с поддержкой Web Speech API или выберите мышь.';
+    $('voiceUnavailable').hidden = !voice || !!Recognition;
     if (page === 'setup') {
       if (voice) {
         if ($('micPanel').hidden || $('micPanel').parentElement !== $('micSetupSlot')) mountMic('micSetupSlot');
@@ -2275,10 +2331,12 @@ const Stroop = (() => {
     const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
     const variant = Number($('sequenceVariant').value) || 1 + Math.floor(Math.random() * Stroop.sequenceCount);
     const presentation = $('presentation').value === 'board' ? 'board' : 'single';
+    const background = $('stimulusBackground').value === 'white' ? 'white' : 'black';
     const showFrame = presentation === 'board' && $('showFrame').checked;
     stopPreview(mode === 'voice' && trackSupported === true);
-    session = {id, name, mode, c, i, variant, presentation, showFrame, start: new Date().toISOString(), end: null,
+    session = {id, name, mode, c, i, variant, presentation, background, showFrame, start: new Date().toISOString(), end: null,
       series: Stroop.makeSeries(c, i, variant), rows: [], completed: false, practiceEndedEarly: false};
+    $('runVoice').open = false;
     stopVoiceSession();
     attempts.clear(); phase = 'practice'; position = 0;
     advance();
@@ -2354,7 +2412,7 @@ const Stroop = (() => {
     $('stimulusBoard').hidden = !useBoard;
     $('field').hidden = useBoard;
     $('pad').hidden = voice;
-    $('voiceStatus').hidden = $('runVoice').hidden = !voice;
+    $('runVoice').hidden = !voice;
     // Update the visible stimulus, its counter, its response geometry, and its time origin in one paint.
     frame = requestAnimationFrame(() => {
       frame = null;
@@ -2464,10 +2522,13 @@ const Stroop = (() => {
   function activeVoiceTrial(t) {
     return voiceRun() && step === 'active' && t >= trial.onset ? trial : null;
   }
+  function setVoiceRecovery(show) {
+    $('voiceRecovery').hidden = $('voiceNotice').hidden = !show;
+  }
   function stopVoiceSession() {
     clearTimeout(retryTimer); clearTimeout(watchdog); retryTimer = watchdog = null;
     releaseSpeech(); voiceReady = waitingInBackground = false; retryStreak = 0; lastVoiceInput = null;
-    $('voiceRecovery').hidden = true; $('runMicName').textContent = '';
+    setVoiceRecovery(false); $('runMicName').textContent = '';
     $('voiceStatus').textContent = 'Подключение микрофона…';
   }
   function resetUtterance(item) {
@@ -2488,14 +2549,14 @@ const Stroop = (() => {
       failedUtterance(trial, code, t, message); retryStreak++;
       $('voiceStatus').textContent = message;
       caption('runCaption', 'Ожидание названия цвета', 'empty');
-      if (retryStreak >= 2 || (code !== 'no-speech' && code !== 'nomatch')) $('voiceRecovery').hidden = false;
+      if (retryStreak >= 2 || (code !== 'no-speech' && code !== 'nomatch')) setVoiceRecovery(true);
     } else {
       resetUtterance(trial);
       $('voiceStatus').textContent = 'Подключение микрофона…';
     }
     // A denied permission needs a settings change or a user gesture. The stimulus stays visible.
     if (blockedByFrame() || (permissionWatch?.state === 'denied' && ['not-allowed','NotAllowedError'].includes(code)) || code === 'SystemInputRequired') {
-      $('voiceRecovery').hidden = false; return;
+      setVoiceRecovery(true); return;
     }
     const delay = clean ? 0 : Math.min(8000, 200 * 2 ** Math.min(retryStreak - 1, 6));
     retryTimer = setTimeout(() => { retryTimer = null; if (voiceRun()) listenForAnswers(); }, delay);
@@ -2553,7 +2614,7 @@ const Stroop = (() => {
     item.speechOn = item.rt = onset === null ? null : onset - item.onset;
     const correct = key === item.spec.ink;
     item.correctSpeech = correct ? item.rt : null;
-    retryStreak = 0; $('voiceRecovery').hidden = true;
+    retryStreak = 0; setVoiceRecovery(false);
     accept(t, correct, onset === null ? 'Нет однозначной метки начала принятого слова' : '');
   }
   function listenForAnswers() {
@@ -2773,7 +2834,8 @@ const Stroop = (() => {
     const target = session.c + session.i;
     const formatName = presentations[session.presentation];
     const frameNote = session.presentation === 'board' ? (session.showFrame ? ' · Рамка включена' : ' · Рамка отключена') : '';
-    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]} · Вариант ${session.variant} · ${formatName}${frameNote} · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'} · Основная серия — ${s.all.finished} из ${target}`;
+    const backgroundName = backgroundNames[session.background];
+    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]} · Вариант ${session.variant} · ${formatName}${frameNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'} · Основная серия — ${s.all.finished} из ${target}`;
     const kpis = node('div', '', 'kpis');
     for (const [label, value, unit, signed] of [['Эффект Струпа',s.effects.delta,' мс',true],['Точность',s.all.accuracy,' %',false],['Ошибки',s.all.errors,'',false]]) {
       const kpi = node('div', '', 'card kpi');
@@ -2821,6 +2883,7 @@ const Stroop = (() => {
       ['Браузер',navigator.userAgent], ['Отсчёт часов страницы (UTC)',isoAt(0)],
       ['Вариант последовательности',session.variant], ['Версия последовательностей',Stroop.sequenceRevision],
       ['Формат показа',presentations[session.presentation]],
+      ['Фон стимулов',backgroundNames[session.background]],
       ['Рамка текущего стимула',boardMode ? (session.showFrame ? 'Включена' : 'Отключена') : null],
       ['Метод предъявления',boardMode ? 'Проба начинается в момент, когда номер стимула становится текущим в кадре браузера' : 'Проба начинается с появления стимула в кадре браузера'],
       ['Время ответа',session.mode === 'mouse' ? 'От начала пробы до клика' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
