@@ -871,6 +871,9 @@
         padding: 0;
         list-style: none;
       }
+      .stimulus-board.standard-matrix .stimulus-list {
+        grid-template-columns: repeat(10, minmax(6.5rem, 1fr));
+      }
       .stimulus-board[data-phase="practice"] .stimulus-list {
         max-width: 650px;
         margin-inline: auto;
@@ -899,6 +902,12 @@
         font-size: .75rem;
         line-height: 1;
         font-variant-numeric: tabular-nums;
+      }
+      .stimulus-board.without-numbers .stimulus-number {
+        display: none;
+      }
+      .stimulus-board.without-numbers .stimulus-cell {
+        padding-block: 4px;
       }
       .stimulus-label {
         color: var(--stimulus-ink);
@@ -1577,7 +1586,7 @@
                   <label class="sub-label" for="sequenceVariant">Порядок стимулов</label>
                   <div class="select-wrap">
                     <select id="sequenceVariant" aria-describedby="sequenceHint">
-                      <option value="auto">Автовыбор</option>
+                      <option value="standard">Стандартная серия</option>
                       <option value="1">Вариант 1</option>
                       <option value="2">Вариант 2</option>
                       <option value="3">Вариант 3</option>
@@ -1599,7 +1608,11 @@
                 <input id="showFrame" type="checkbox" checked>
                 <span>Выделять текущий стимул рамкой</span>
               </label>
-              <p class="field-hint" id="sequenceHint">Автовыбор назначает один из четырёх фиксированных порядков.</p>
+              <label class="outline-option" id="numbersOption" hidden>
+                <input id="showNumbers" type="checkbox" checked>
+                <span>Показывать номера стимулов</span>
+              </label>
+              <p class="field-hint" id="sequenceHint">Стандартная серия: фиксированная матрица 10 × 10, 4 совпадающих и 96 несовпадающих слов.</p>
             </div>
             <p id="settingError" class="field-error" role="alert" hidden></p>
             <button id="beginBtn" class="primary wide" type="submit">
@@ -1729,10 +1742,10 @@
           <button id="closeGuide" class="dialog-x" type="button" aria-label="Закрыть инструкцию">×</button>
         </div>
         <ol>
-          <li>Введите имя и выберите способ ответа. Числа в настройках задают количество слов каждого типа в основной серии. При повторном выборе того же варианта с теми же числами порядок сохранится.</li>
+          <li>Введите имя и выберите способ ответа. Стандартная серия содержит фиксированную матрицу 10 × 10: 4 совпадающих и 96 несовпадающих слов. В вариантах 1–4 количество слов каждого типа задаётся в настройках; при тех же числах и варианте порядок сохранится.</li>
           <li>Потренируйтесь на десяти цветных квадратах. Затем определяйте цвет букв как можно быстрее и точнее. Например, если «Красный» напечатан синим, ответ — «синий».</li>
           <li>При работе мышью нажмите кнопку с названием цвета. В голосовом режиме произнесите одно из четырёх названий цвета. После ответа тест сразу переходит к следующему стимулу, а после десятого квадрата начинается серия слов.</li>
-          <li>В формате «Все сразу» отвечайте по номерам слева направо, сверху вниз. Текущий стимул отмечается рамкой. Если в настройках снять галочку, ориентируйтесь по номеру над таблицей. Длинные таблицы можно прокручивать.</li>
+          <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Стандартная серия сохраняет 10 строк и 10 столбцов при любой ширине окна. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. Счётчик над таблицей показывает номер текущего стимула. Таблицу можно прокручивать.</li>
           <li>Кнопка «К основной серии» позволяет закончить тренировку раньше. В основной серии «Завершить сеанс» открывает результаты по полученным ответам.</li>
         </ol>
         <h3>Голосовой режим</h3>
@@ -1741,7 +1754,8 @@
         <p>Разрешите сайту доступ к микрофону. Некоторые браузеры передают звук своему сервису распознавания и требуют интернет. Страница сохраняет текст ответа в протоколе сеанса. Аудиозапись в CSV отсутствует.</p>
         <details class="method" id="methodDetails">
           <summary>Как считаются показатели</summary>
-          <p>Все задержки измеряются в миллисекундах. При показе по одному отсчёт начинается с появления стимула. В таблице — с момента, когда номер стимула становится текущим. В CSV для таблицы также записывается время её появления.</p>
+          <p>В стандартной серии каждое слово и каждый цвет шрифта встречаются по 25 раз, по 2–3 раза в каждой строке и каждом столбце. Каждое слово напечатано своим цветом один раз и каждым из трёх остальных цветов по 8 раз. По порядку чтения, включая границы строк, ни слова, ни цвета шрифта не повторяются подряд и не образуют двух одинаковых последовательных блоков любой длины, включая чередования А–Б–А–Б и блоки А–Б–В–А–Б–В. Матрица одинакова для всех участников.</p>
+          <p>Все задержки измеряются в миллисекундах. При показе по одному отсчёт начинается с появления стимула. В таблице — с момента, когда стимул становится текущим. В CSV для таблицы также записывается время её появления.</p>
           <p>Для мыши время ответа отсчитывается до клика. Первое движение — первое зарегистрированное изменение координат. Начало подхода — первое смещение в последней последовательности, где каждый сегмент строго уменьшает расстояние до прямоугольника выбранной кнопки. Отсчёт этой последовательности заканчивается при последнем входе в кнопку перед кликом. Движения внутри кнопки после входа не влияют на результат. Отсчёт движения начинается с фактического положения курсора при предъявлении. Если курсор уже находился на выбранной кнопке и не покидал её, время подхода остаётся пустым. Для касаний и клавиатуры сохраняется только время выбора.</p>
           <p>В голосовом режиме распознавание непрерывно пополняет очередь всеми словами уже из промежуточной расшифровки. Всегда проверяется и удаляется первое слово очереди. Если это «красный», «жёлтый», «синий» или «зелёный», текущая проба завершается: совпадение считается верным ответом, другой цвет — ошибкой. Написание «е» вместо «ё» допустимо. Если слово не является цветом, текущий стимул сохраняется и проверяется следующее слово очереди. После ответа обработка продолжается на следующем стимуле. Каждое обновление промежуточного текста обрабатывается сразу: исправленный вариант пропущенного слова проверяется заново, даже если число слов не изменилось. Неизменившиеся обработанные слова не проверяются повторно, уже зачтённые цвета не дают повторного ответа.</p>
           <p>Для голоса время ответа отсчитывается от начала текущей пробы до начала принятого названия цвета. Используется метка браузера speechstart. Если при непрерывном распознавании такой метки нет, для выбранной аудиодорожки допускается оценка по одному отчётливому подъёму уровня звука после тишины. Источник метки указывается в CSV. Если перед цветом были другие слова или цвет поступил из очереди до предъявления стимула, однозначной метки начала слова нет и ячейка времени остаётся пустой. Время получения окончательного текста записывается отдельно, если он получен после предъявления и до отключения распознавания. Ожидание при восстановлении микрофона входит во время пробы.</p>
@@ -1766,6 +1780,21 @@ const Stroop = (() => {
   const conditionNames = {square: 'Квадраты', congruent: 'Совпадающие', incongruent: 'Несовпадающие', all: 'Все условия'};
   const sequenceSeeds = [1179, 10927, 1236, 2206];
   const sequenceRevision = 1;
+  const standardSequence = Object.freeze({id:'standard', revision:1, rows:10, columns:10, congruent:4, incongruent:96});
+  // Each pair encodes word, then ink: r = red, g = green, y = yellow, b = blue.
+  // This matrix was checked for row/column balance, all pair counts, and repeated blocks.
+  const standardRows = [
+    'br yb bg ry br gy yb gy rg gr',
+    'by yr gg yb by yg gr ry br rb',
+    'yg gb yr rg gr by rg br yb ry',
+    'gb yg ry bg gr bb yr bg gy rb',
+    'yg by yr gb rg gb by yr rb br',
+    'gy rr bg yy rg yr gb bg yb gy',
+    'yr ry gb br yb rg by rb gr bg',
+    'rb br gb ry yg br rg yb gy yg',
+    'by gb ry gr yb rg gr rb by yg',
+    'rb bg ry yr gy rb bg gr yg gy'
+  ];
   function shuffle(items, seed) {
     for (let i = items.length - 1; i > 0; i--) {
       seed = seed * 48271 % 2147483647;
@@ -1784,9 +1813,12 @@ const Stroop = (() => {
   function makeSeries(congruent, incongruent, variant) {
     // Every variant orders the same balanced pools. The counts and variant fully determine the sequence.
     const seed = sequenceSeeds[variant - 1] ?? sequenceSeeds[0];
+    const standardKeys = {r:'red', g:'green', y:'yellow', b:'blue'};
     return {
       practice: shuffle(balancedTrials('square', 10), seed),
-      main: shuffle([...balancedTrials('congruent', congruent), ...balancedTrials('incongruent', incongruent)], seed + 100003)
+      main: variant === standardSequence.id ? standardRows.flatMap(row => row.split(' ').map(pair => ({
+        word:standardKeys[pair[0]], ink:standardKeys[pair[1]], kind:pair[0] === pair[1] ? 'congruent' : 'incongruent'
+      }))) : shuffle([...balancedTrials('congruent', congruent), ...balancedTrials('incongruent', incongruent)], seed + 100003)
     };
   }
   function parseSpeech(transcript) {
@@ -1979,7 +2011,7 @@ const Stroop = (() => {
     }
     return '"' + s.replace(/"/g, '""') + '"';
   }
-  return {colors, conditionNames, sequenceRevision, sequenceCount:sequenceSeeds.length, makeSeries, parseSpeech, createSpeechQueue, mouseTimes, statistics,
+  return {colors, conditionNames, sequenceRevision, sequenceCount:sequenceSeeds.length, standardSequence, makeSeries, parseSpeech, createSpeechQueue, mouseTimes, statistics,
     commonMetrics, modeMetrics, effectMetrics, csvCell};
 })();
 </script>
@@ -1989,7 +2021,7 @@ const Stroop = (() => {
   const $ = id => document.getElementById(id);
   const answers = [...document.querySelectorAll('.answer')];
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const {colors, conditionNames} = Stroop;
+  const {colors, conditionNames, standardSequence} = Stroop;
   const phases = {practice: 'Тренировка', main: 'Основная серия'};
   const modes = {mouse: 'Мышью', voice: 'Голосом'};
   const presentations = {single: 'По одному', board: 'Все сразу'};
@@ -2358,7 +2390,24 @@ const Stroop = (() => {
   function counted(n, forms) {
     return n + ' ' + (forms[russianPlural.select(n)] || forms.many);
   }
+  let standardSelected = false, customCounts = null;
+  function sequenceName(variant) {
+    return variant === standardSequence.id ? 'Стандартная серия' : `Вариант ${variant}`;
+  }
   function refreshSettings(event) {
+    const standard = $('sequenceVariant').value === standardSequence.id;
+    if (standard && !standardSelected) customCounts = {c:$('nCong').value, i:$('nIncong').value};
+    if (standard) {
+      $('nCong').value = standardSequence.congruent; $('nIncong').value = standardSequence.incongruent;
+    } else if (standardSelected && customCounts) {
+      $('nCong').value = customCounts.c; $('nIncong').value = customCounts.i;
+    }
+    standardSelected = standard;
+    for (const id of ['nCong', 'nIncong']) $(id).disabled = standard;
+    for (const btn of document.querySelectorAll('[data-step]')) btn.disabled = standard;
+    $('sequenceHint').textContent = standard
+      ? 'Фиксированная матрица 10 × 10: 4 совпадающих и 96 несовпадающих слов. Состав и порядок одинаковы для всех участников.'
+      : 'Варианты 1–4 сохраняют порядок при тех же количествах слов. Количества можно изменить.';
     const c = $('nCong').valueAsNumber, i = $('nIncong').valueAsNumber;
     const valid = [c, i].every(n => Number.isInteger(n) && n >= 0 && n <= 10000);
     const total = valid ? c + i : null;
@@ -2371,6 +2420,7 @@ const Stroop = (() => {
     if (!backgroundSelected) background.value = board ? 'white' : 'black';
     $('exampleSurface').dataset.background = background.value;
     $('frameOption').hidden = !board;
+    $('numbersOption').hidden = !board;
     const voice = chooseMode() === 'voice';
     $('voiceUnavailable').hidden = !voice || !!Recognition;
     if (page === 'setup') {
@@ -2413,7 +2463,10 @@ const Stroop = (() => {
   $('downloadHtml').href = location.href.split('#')[0];
   $('settings').addEventListener('submit', event => {
     event.preventDefault();
-    const name = $('participant').value.trim(), c = $('nCong').valueAsNumber, i = $('nIncong').valueAsNumber;
+    const standard = $('sequenceVariant').value === standardSequence.id;
+    const name = $('participant').value.trim();
+    const c = standard ? standardSequence.congruent : $('nCong').valueAsNumber;
+    const i = standard ? standardSequence.incongruent : $('nIncong').valueAsNumber;
     const mode = chooseMode();
     const invalidCounts = ![c, i].every(n => Number.isInteger(n) && n >= 0 && n <= 10000) || c + i < 1;
     if (!name || invalidCounts || (mode === 'voice' && !Recognition)) {
@@ -2423,12 +2476,13 @@ const Stroop = (() => {
       return;
     }
     const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    const variant = Number($('sequenceVariant').value) || 1 + Math.floor(Math.random() * Stroop.sequenceCount);
+    const variant = standard ? standardSequence.id : Number($('sequenceVariant').value);
     const presentation = $('presentation').value === 'board' ? 'board' : 'single';
     const background = $('stimulusBackground').value === 'white' ? 'white' : 'black';
     const showFrame = presentation === 'board' && $('showFrame').checked;
+    const showNumbers = $('showNumbers').checked;
     stopPreview(mode === 'voice' && trackSupported === true);
-    session = {id, name, mode, c, i, variant, presentation, background, showFrame, start: new Date().toISOString(), end: null,
+    session = {id, name, mode, c, i, variant, presentation, background, showFrame, showNumbers, start: new Date().toISOString(), end: null,
       series: Stroop.makeSeries(c, i, variant), rows: [], completed: false, practiceEndedEarly: false};
     $('runVoice').open = false;
     stopVoiceSession();
@@ -2441,6 +2495,8 @@ const Stroop = (() => {
   }
   function showBoard(items, index) {
     const board = $('stimulusBoard'), list = $('stimulusList');
+    board.classList.toggle('standard-matrix', session.variant === standardSequence.id && phase === 'main');
+    board.classList.toggle('without-numbers', session.showNumbers === false);
     if (renderedBoard !== items) {
       const cells = document.createDocumentFragment();
       for (const [i, spec] of items.entries()) {
@@ -2461,7 +2517,7 @@ const Stroop = (() => {
       activeCell = null;
       boardShownAt = null;
       board.dataset.phase = phase;
-      board.scrollTop = 0;
+      board.scrollTop = board.scrollLeft = 0;
     }
     activeCell?.removeAttribute('aria-current');
     activeCell = list.children[index];
@@ -2472,6 +2528,13 @@ const Stroop = (() => {
       const cell = activeCell.getBoundingClientRect();
       if (cell.top < top) board.scrollTop += cell.top - top;
       else if (cell.bottom > bottom) board.scrollTop += cell.bottom - bottom;
+    }
+    if (board.scrollWidth > board.clientWidth) {
+      const left = board.getBoundingClientRect().left + board.clientLeft;
+      const right = left + board.clientWidth;
+      const cell = activeCell.getBoundingClientRect();
+      if (cell.left < left) board.scrollLeft += cell.left - left;
+      else if (cell.right > right) board.scrollLeft += cell.right - right;
     }
   }
   function showSingle(spec) {
@@ -2935,8 +2998,9 @@ const Stroop = (() => {
     const target = session.c + session.i;
     const formatName = presentations[session.presentation];
     const frameNote = session.presentation === 'board' ? (session.showFrame ? ' · Рамка включена' : ' · Рамка отключена') : '';
+    const numbersNote = session.presentation === 'board' && session.showNumbers === false ? ' · Номера отключены' : '';
     const backgroundName = backgroundNames[session.background];
-    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]} · Вариант ${session.variant} · ${formatName}${frameNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'} · Основная серия — ${s.all.finished} из ${target}`;
+    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]} · ${sequenceName(session.variant)} · ${formatName}${frameNote}${numbersNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'} · Основная серия — ${s.all.finished} из ${target}`;
     const kpis = node('div', '', 'kpis');
     for (const [label, value, unit, signed] of [['Эффект Струпа',s.effects.delta,' мс',true],['Точность',s.all.accuracy,' %',false],['Ошибки',s.all.errors,'',false]]) {
       const kpi = node('div', '', 'card kpi');
@@ -2982,11 +3046,14 @@ const Stroop = (() => {
       ['Завершён по плану',session.completed && !session.practiceEndedEarly ? 'Да' : 'Нет'],
       ['Досрочный переход к основной серии',session.practiceEndedEarly ? 'Да' : 'Нет'],
       ['Браузер',navigator.userAgent], ['Отсчёт часов страницы (UTC)',isoAt(0)],
-      ['Вариант последовательности',session.variant], ['Версия последовательностей',Stroop.sequenceRevision],
+      ['Вариант последовательности',session.variant], ['Порядок стимулов',sequenceName(session.variant)],
+      ['Версия последовательностей',session.variant === standardSequence.id ? standardSequence.revision : Stroop.sequenceRevision],
+      ['Матрица стандартной серии',session.variant === standardSequence.id ? '10 × 10; слова и цвета по 2–3 раза в каждой строке и столбце; каждое слово своим цветом 1 раз, каждым другим по 8; без соседних повторов и повторяющихся последовательных блоков по порядку чтения' : null],
       ['Формат показа',presentations[session.presentation]],
       ['Фон стимулов',backgroundNames[session.background]],
       ['Рамка текущего стимула',boardMode ? (session.showFrame ? 'Включена' : 'Отключена') : null],
-      ['Метод предъявления',boardMode ? 'Проба начинается в момент, когда номер стимула становится текущим в кадре браузера' : 'Проба начинается с появления стимула в кадре браузера'],
+      ['Номера стимулов',boardMode ? (session.showNumbers === false ? 'Отключены' : 'Включены') : null],
+      ['Метод предъявления',boardMode ? 'Проба начинается в момент, когда стимул становится текущим в кадре браузера' : 'Проба начинается с появления стимула в кадре браузера'],
       ['Время ответа',session.mode === 'mouse' ? 'От начала пробы до клика' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
       ['Приём речевых ответов','Непрерывное распознавание добавляет все слова в очередь уже из промежуточного текста. Первое слово удаляется: красный, жёлтый, синий или зелёный завершает пробу, другое слово сохраняет текущий стимул. Каждое обновление текста проверяется сразу, включая исправление пропущенного слова без изменения числа слов. Уже зачтённые цвета не повторяют ответ.'],
       ['Окончательный текст','Финал распознавания записывается отдельно от принятия ответа. Если финал не получен или поступил до предъявления текущего стимула, задержка до финала остаётся пустой.'],
