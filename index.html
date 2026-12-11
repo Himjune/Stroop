@@ -1440,6 +1440,108 @@
       .run-voice .voice-status { margin-top: 0; }
       .run-voice .live-caption { border-color: #9c9c9c; }
       .run-voice .mic-meter { margin-top: 8px; }
+      /* Position is the target; the word stays upright at one edge of a square. */
+      .spatial-position {
+        position: relative; display: inline-block; flex: none;
+        width: 140px; height: 140px; border: 2px solid #8797b0;
+        border-radius: 3px; background: #edf2fb;
+        font-size: 19px !important; font-weight: 800; line-height: 1;
+        letter-spacing: -.025em !important; white-space: nowrap;
+        color: #101828 !important; text-shadow: none !important;
+      }
+      .position-word { position: absolute; white-space: nowrap; }
+      .spatial-position[data-position="red"] .position-word {
+        left: 5%; top: 50%; transform: translateY(-50%);
+      }
+      .spatial-position[data-position="blue"] .position-word {
+        right: 5%; top: 50%; transform: translateY(-50%);
+      }
+      .spatial-position[data-position="yellow"] .position-word {
+        top: 5%; left: 50%; transform: translateX(-50%);
+      }
+      .spatial-position[data-position="green"] .position-word {
+        bottom: 5%; left: 50%; transform: translateX(-50%);
+      }
+      .specimen .spatial-position { width: 118px; height: 118px; font-size: 16px !important; }
+      body.spatial-testing {
+        height: 100vh; height: 100dvh; overflow: hidden;
+        display: flex; flex-direction: column;
+      }
+      .spatial-testing .topbar { flex: none; }
+      .spatial-testing .nav { min-height: 46px; }
+      .spatial-testing > main.shell {
+        width: calc(100% - 24px); max-width: none;
+        flex: 1; min-height: 0; display: flex;
+      }
+      .spatial-testing .run-wrap {
+        width: 100%; max-width: none; min-height: 0;
+        margin: 8px 0; display: flex; flex-direction: column; gap: 6px;
+      }
+      .spatial-testing .run-head { margin: 0; flex: none; align-items: center; }
+      .spatial-testing .run-head h1 { font-size: clamp(1.05rem, 2vw, 1.5rem); }
+      .spatial-testing .track { margin: 0; flex: none; }
+      .spatial-testing .trial-field {
+        flex: 1; min-height: 0; height: auto; padding: 8px;
+        container-type: size; border-radius: 12px;
+      }
+      .spatial-testing .trial-field .spatial-position {
+        width: min(90cqw, 90cqh); height: min(90cqw, 90cqh);
+        font-size: min(11cqw, 11cqh) !important;
+      }
+      .spatial-testing .stimulus-board {
+        flex: 1; min-height: 0; max-block-size: none;
+        padding: 4px; overflow: hidden; scrollbar-gutter: auto; border-radius: 10px;
+      }
+      .spatial-testing .stimulus-list {
+        height: 100%; min-height: 0;
+        grid-template-columns: repeat(var(--spatial-columns, 10), minmax(0, 1fr));
+        grid-template-rows: repeat(var(--spatial-rows, 10), minmax(0, 1fr));
+        gap: 3px;
+      }
+      .spatial-testing .stimulus-cell {
+        container-type: size; min-width: 0; min-height: 0;
+        padding: 0; border-radius: 4px; overflow: hidden;
+      }
+      .spatial-testing .stimulus-number {
+        top: 2px; left: 3px; font-size: clamp(7px, .7vw, 10px); z-index: 1;
+      }
+      .spatial-testing .stimulus-cell .spatial-position {
+        width: min(96cqw, 94cqh); height: min(96cqw, 94cqh);
+        border-width: 1px;
+        font-size: min(12cqw, 12cqh) !important;
+        overflow-wrap: normal;
+      }
+      .spatial-testing .run-hint {
+        flex: none; min-height: 0; margin: 0;
+        font-size: clamp(.72rem, 1.1vw, .9rem); line-height: 1.2;
+      }
+      .spatial-testing .pad {
+        width: min(100%, 960px); max-width: none; flex: none;
+        grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      }
+      .spatial-testing .answer {
+        min-width: 0; min-height: 34px; padding: 6px 8px;
+        font-size: clamp(.7rem, 1.2vw, .95rem);
+      }
+      .spatial-testing #gamepadRunStatus {
+        flex: none; margin: 0; font-size: .75rem; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .spatial-testing .practice-note {
+        flex: none; margin: 0; font-size: .75rem; line-height: 1.2;
+      }
+      @media (max-width: 600px) {
+        .spatial-testing > main.shell { width: calc(100% - 12px); }
+        .spatial-testing .nav { min-height: 40px; }
+        .spatial-testing .brand { font-size: .8rem; gap: 6px; }
+        .spatial-testing .mark { width: 20px; height: 20px; }
+        .spatial-testing .nav-btn { font-size: .75rem; padding: 5px; }
+        .spatial-testing .run-actions { gap: 4px; }
+        .spatial-testing .run-wrap { gap: 4px; margin: 4px 0; }
+        .spatial-testing .stimulus-list { gap: 1px; }
+        .spatial-testing .stimulus-board { padding: 2px; }
+        .spatial-testing .pad { gap: 4px; }
+      }
     </style>
   </head>
   <body>
@@ -1468,7 +1570,7 @@
       <section id="setupPage" aria-labelledby="setupTitle">
         <div class="intro">
           <h1 id="setupTitle">Тест Струпа</h1>
-          <p>Определяйте цвет букв, даже когда слово обозначает другой цвет.</p>
+          <p>Определяйте цвет букв или сторону квадрата, у которой расположено слово, игнорируя его значение.</p>
         </div>
         <div class="layout">
           <form id="settings" class="card form-card">
@@ -1484,6 +1586,14 @@
             </div>
             <label class="field-label" for="participant">Имя участника</label>
             <input id="participant" class="name-input" name="participant" type="text" placeholder="Введите имя" required maxlength="120" autocomplete="off">
+            <fieldset>
+              <legend>Вариант теста</legend>
+              <div class="select-wrap"><select id="testType" aria-describedby="testTypeHint">
+                <option value="color">Цветовой Струп</option>
+                <option value="spatial">Пространственный Струп</option>
+              </select></div>
+              <p id="testTypeHint" class="field-hint">В пространственном тесте выбирайте сторону квадрата, у которой находится слово: слева, справа, сверху или снизу. Игнорируйте значение слова. Ответ — крестовиной, осями геймпада или экранной кнопкой.</p>
+            </fieldset>
             <fieldset>
               <legend>Способ ответа</legend>
               <div class="mode-grid">
@@ -1530,6 +1640,7 @@
                   <p id="gamepadBindingStatus" class="field-hint" role="status"></p>
                   <div class="mic-actions">
                     <button id="gamepadCancel" type="button" class="text-btn" hidden>Отменить привязку</button>
+                    <button id="gamepadNeutral" type="button" class="text-btn">Запомнить нейтральное положение осей</button>
                     <button id="gamepadReset" type="button" class="text-btn">Сбросить привязки</button>
                   </div>
                 </div>
@@ -1753,6 +1864,7 @@
         </div>
         <ol>
           <li>Введите имя и выберите способ ответа. Каждая из двух базовых серий содержит фиксированную матрицу 10 × 10: 30 совпадающих и 70 несовпадающих слов. В вариантах 1–4 количество слов каждого типа задаётся в настройках; при тех же числах и варианте порядок сохранится.</li>
+          <li>В пространственном варианте выбирайте сторону квадрата, у которой находится слово, игнорируя его значение. Например, слово «Слева» у правой стороны требует ответа «Справа». Используйте крестовину или оси геймпада; привязки можно изменить в настройках. Тренировка — десять квадратов с точкой у одной из сторон.</li>
           <li>Потренируйтесь на десяти цветных квадратах. Затем определяйте цвет букв как можно быстрее и точнее. Например, если «Красный» напечатан синим, ответ — «синий».</li>
           <li>При работе мышью нажмите кнопку с названием цвета. В голосовом режиме микрофон по умолчанию выключен: стимулы остаются на экране, сохраняется время показа каждой серии. Перейдите к словам кнопкой «К основной серии», а после прохождения нажмите «Завершить сеанс». Если перед началом включить микрофон и распознавание, названия цветов будут регистрироваться как ответы с переходом к следующему стимулу.</li>
           <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Во всех сериях таблица сохраняет 10 столбцов при любой ширине окна; в стандартной серии — 10 строк. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. При отключённой рамке счётчик стимулов и полоса прогресса над таблицей скрыты. Таблицу можно прокручивать.</li>
@@ -2045,6 +2157,19 @@ const Stroop = (() => {
   const answers = [...document.querySelectorAll('.answer')];
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   const {colors, conditionNames, standardSequence} = Stroop;
+  // Share response slots with the color task; interpret them by test type.
+  const directions = {red:'Слева', green:'Снизу', yellow:'Сверху', blue:'Справа'};
+  const spatialSelected = () => $('testType').value === 'spatial';
+  const isSpatial = () => page === 'setup' ? spatialSelected() : session?.testType === 'spatial';
+  const responseName = key => isSpatial() ? directions[key] : colors[key].name;
+  function paintSpatialPosition(el, spec) {
+    el.classList.remove('stimulus-color');
+    el.classList.add('spatial-position'); el.dataset.position = spec.ink;
+    const label = document.createElement('span');
+    label.className = 'position-word';
+    label.textContent = spec.word ? directions[spec.word] : '●';
+    el.replaceChildren(label);
+  }
   const phases = {practice: 'Тренировка', main: 'Основная серия'};
   const modes = {mouse: 'Мышью', voice: 'Голосом'};
   const presentations = {single: 'По одному', board: 'Все сразу'};
@@ -2073,6 +2198,7 @@ const Stroop = (() => {
     page = which;
     for (const id of ['setup', 'run', 'gate', 'result']) $(id + 'Page').hidden = id !== which;
     document.body.classList.toggle('testing', running);
+    document.body.classList.toggle('spatial-testing', running && session?.testType === 'spatial');
     document.body.classList.toggle('showing-board', running && session.presentation === 'board');
     if (running) $('runPage').dataset.background = session.background;
     $('helpBtn').hidden = running || which === 'gate';
@@ -2471,6 +2597,24 @@ const Stroop = (() => {
     $('exampleSurface').dataset.background = background.value;
     $('frameOption').hidden = !board;
     $('numbersOption').hidden = !board;
+    const spatial = spatialSelected();
+    $('gamepadPanel').querySelector('p').textContent = spatial
+      ? 'Выберите направление, затем нажмите кнопку или отклоните ось геймпада. Если крестовина передаёт оси, назначьте все четыре направления. Перед настройкой отпустите её и запомните нейтральное положение.'
+      : 'Выберите цвет, затем нажмите кнопку или отклоните ось геймпада. Перед настройкой осей запомните их нейтральное положение.';
+    document.querySelector('.plan-row small').textContent = spatial ? 'Точка у стороны квадрата' : 'Цветные квадраты';
+    document.querySelector('input[name="mode"][value="voice"]').disabled = spatial;
+    if (spatial) document.querySelector('input[name="mode"][value="mouse"]').checked = true;
+    const example = $('exampleWord');
+    example.classList.toggle('spatial-position', spatial);
+    if (spatial) {
+      paintSpatialPosition(example, {word:'red', ink:'blue'});
+      $('exampleAnswer').textContent = directions.blue;
+      $('exampleSwatch').style.background = '#d7e3fa';
+    } else {
+      example.textContent = colors.red.name;
+      example.style.color = $('exampleSwatch').style.background = colors.blue.ink;
+      $('exampleAnswer').textContent = colors.blue.name;
+    }
     const voice = chooseMode() === 'voice';
     const microphone = voice && $('enableMicrophone').checked;
     $('voiceMicOption').hidden = $('voiceMicHint').hidden = !voice;
@@ -2498,6 +2642,10 @@ const Stroop = (() => {
   $('changeExample').addEventListener('click', () => {
     exampleIndex = (exampleIndex + 1) % examples.length;
     const [word, ink] = examples[exampleIndex];
+    if (spatialSelected()) {
+      paintSpatialPosition($('exampleWord'), {word, ink});
+      $('exampleAnswer').textContent = directions[ink]; return;
+    }
     $('exampleWord').textContent = colors[word].name;
     $('exampleWord').style.color = $('exampleSwatch').style.background = colors[ink].ink;
     $('exampleAnswer').textContent = colors[ink].name;
@@ -2535,7 +2683,7 @@ const Stroop = (() => {
     const showFrame = presentation === 'board' && $('showFrame').checked;
     const showNumbers = $('showNumbers').checked;
     stopPreview(microphoneEnabled && trackSupported === true);
-    session = {id, name, mode, c, i, variant, presentation, background, showFrame, showNumbers, microphoneEnabled,
+    session = {id, name, mode, c, i, variant, testType:$('testType').value, presentation, background, showFrame, showNumbers, microphoneEnabled,
       seriesTimings:[], start: new Date().toISOString(), end: null,
       series: Stroop.makeSeries(c, i, variant), rows: [], completed: false, practiceEndedEarly: false};
     $('runVoice').open = false;
@@ -2549,6 +2697,11 @@ const Stroop = (() => {
   }
   function showBoard(items, index) {
     const board = $('stimulusBoard'), list = $('stimulusList');
+    if (isSpatial()) {
+      const columns = phase === 'practice' ? 5 : 10;
+      list.style.setProperty('--spatial-columns', columns);
+      list.style.setProperty('--spatial-rows', Math.ceil(items.length / columns));
+    }
     board.classList.toggle('standard-matrix', standardSequence.ids.includes(session.variant) && phase === 'main');
     board.classList.toggle('without-numbers', session.showNumbers === false);
     if (renderedBoard !== items) {
@@ -2559,7 +2712,8 @@ const Stroop = (() => {
         const number = node('span', i + 1, 'stimulus-number');
         number.setAttribute('aria-hidden', 'true');
         const stimulus = spec.word ? node('span', colors[spec.word].name, 'stimulus-label') : node('span', '', 'stimulus-color');
-        if (!spec.word) {
+        if (isSpatial()) paintSpatialPosition(stimulus, spec);
+        if (!spec.word && !isSpatial()) {
           stimulus.setAttribute('role', 'img');
           stimulus.setAttribute('aria-label', 'Цветной квадрат');
         }
@@ -2592,6 +2746,11 @@ const Stroop = (() => {
     }
   }
   function showSingle(spec) {
+    $('word').classList.remove('spatial-position');
+    if (isSpatial()) {
+      $('square').hidden = true; $('word').hidden = false;
+      paintSpatialPosition($('word'), spec); return;
+    }
     const ink = colors[spec.ink].ink;
     $('square').hidden = !!spec.word;
     $('word').hidden = !spec.word;
@@ -2642,14 +2801,14 @@ const Stroop = (() => {
       $('progress').style.width = `${100 * position / total}%`;
       if (useBoard) showBoard(session.series[phase], position);
       else showSingle(item.spec);
-      const prompt = (voice ? 'Назовите ' : 'Выберите ') + (item.spec.word ? 'цвет букв.' : 'цвет квадрата.');
+      const prompt = isSpatial() ? 'Выберите, с какой стороны квадрата находится слово. Игнорируйте его значение. В тренировке отвечайте по положению точки.' : (voice ? 'Назовите ' : 'Выберите ') + (item.spec.word ? 'цвет букв.' : 'цвет квадрата.');
       $('runHint').textContent = useBoard ? prompt + ' Идите слева направо, сверху вниз.' : prompt;
       if (voiceWithoutMicrophone()) $('runHint').textContent += phase === 'practice'
         ? ' Микрофон выключен. Закончив тренировку, нажмите «К основной серии».'
         : ' Микрофон выключен. Закончив серию, нажмите «Завершить сеанс».';
       const feedback = previous?.phase === 'practice' && phase === 'practice';
       $('practiceNote').hidden = !feedback;
-      if (feedback) $('practiceNote').textContent = previous.correct ? 'Предыдущий ответ верный.' : `В предыдущей пробе правильный ответ — ${colors[previous.spec.ink].name.toLowerCase()}.`;
+      if (feedback) $('practiceNote').textContent = previous.correct ? 'Предыдущий ответ верный.' : `В предыдущей пробе правильный ответ — ${responseName(previous.spec.ink).toLowerCase()}.`;
       if (voice) {
         if (lastVoiceInput) { item.mic = lastVoiceInput.name; item.micRoute = lastVoiceInput.route; }
         caption('runCaption', previous?.transcript || 'Ожидание речи', previous?.transcript ? 'previous' : 'empty');
@@ -2727,28 +2886,72 @@ const Stroop = (() => {
     accept(t, selected === trial.spec.ink, issues.join('. '));
   });
   const gamepadDefaults = {red:1, green:0, yellow:3, blue:2};
+  const spatialGamepadDefaults = {red:14, green:13, yellow:12, blue:15};
   const gamepadProfiles = new Map();
+  const gamepadAxisNeutral = new Map();
   let gamepadDeviceKey = null, gamepadChoiceMade = false, bindingColor = null;
   let gamepadPrevious = new Map(), gamepadSampleAt = -1, gamepadListSignature = '';
   const gamepadKey = pad => pad.index + ':' + pad.id;
   const gamepadProfile = pad => {
-    if (!gamepadProfiles.has(pad.id)) gamepadProfiles.set(pad.id, {...gamepadDefaults});
-    return gamepadProfiles.get(pad.id);
+    const key = (isSpatial() ? 'spatial:' : 'color:') + pad.id;
+    if (!gamepadProfiles.has(key)) gamepadProfiles.set(key, {...(isSpatial() ? spatialGamepadDefaults : gamepadDefaults)});
+    return gamepadProfiles.get(key);
   };
   function buttonName(pad, index) {
+    if (typeof index === 'string') {
+      const [type, axis, direction] = index.split(':');
+      if (type === 'axis') return 'Ось ' + (Number(axis) + 1) + (direction === '-1' ? ' −' : ' +');
+      if (type === 'hat') return 'Ось ' + (Number(axis) + 1) + ' · ' + Number(direction).toFixed(2);
+    }
     if (!Number.isInteger(index)) return 'Не назначена';
-    const names = ['A / ×', 'B / ○', 'X / □', 'Y / △'];
+    const names = {0:'A / ×', 1:'B / ○', 2:'X / □', 3:'Y / △', 12:'↑', 13:'↓', 14:'←', 15:'→'};
     return 'Кнопка ' + (index + 1) + (pad.mapping === 'standard' && names[index] ? ' (' + names[index] + ')' : '');
+  }
+  // Hysteresis ignores small drift and requires a return to neutral between answers.
+  function readGamepadControls(pad, previous = new Set()) {
+    const active = new Set();
+    pad.buttons.forEach((button, index) => { if (button.pressed) active.add(index); });
+    const key = gamepadKey(pad);
+    if (!gamepadAxisNeutral.has(key)) {
+      gamepadAxisNeutral.set(key, Array.from(pad.axes || [], value => Math.abs(value) > 1 ? value : 0));
+    }
+    const neutral = gamepadAxisNeutral.get(key);
+    (pad.axes || []).forEach((value, index) => {
+      if (!Number.isFinite(value)) return;
+      const center = neutral[index] ?? 0;
+      // Some directional hats report discrete axis values and an out-of-range neutral.
+      if (Math.abs(center) > 1) {
+        if (Math.abs(value - center) > .1) active.add('hat:' + index + ':' + (Math.round(value * 100) / 100));
+        return;
+      }
+      const offset = value - center;
+      for (const sign of [-1, 1]) {
+        const control = 'axis:' + index + ':' + sign;
+        if (offset * sign >= (previous.has(control) ? .3 : .6)) active.add(control);
+      }
+    });
+    return active;
   }
   function cancelGamepadBinding(message = '') {
     bindingColor = null;
     $('gamepadBindingStatus').textContent = message;
     $('gamepadCancel').hidden = true;
   }
+  $('testType').addEventListener('change', () => {
+    cancelGamepadBinding(); gamepadPrevious.clear(); gamepadSampleAt = -1;
+  });
   $('gamepadDevice').addEventListener('change', () => {
     gamepadDeviceKey = $('gamepadDevice').value;
     gamepadChoiceMade = true; gamepadPrevious.clear(); gamepadSampleAt = -1;
     cancelGamepadBinding();
+  });
+  $('gamepadNeutral').addEventListener('click', () => {
+    let pad;
+    try { pad = Array.from(navigator.getGamepads()).find(item => item && gamepadKey(item) === gamepadDeviceKey); } catch {}
+    if (!pad) return;
+    gamepadAxisNeutral.set(gamepadKey(pad), Array.from(pad.axes || []));
+    gamepadPrevious.clear(); gamepadSampleAt = -1;
+    cancelGamepadBinding('Нейтральное положение запомнено. Теперь назначьте направления отклонением осей.');
   });
   $('gamepadCancel').addEventListener('click', () => cancelGamepadBinding());
   $('gamepadReset').addEventListener('click', () => {
@@ -2759,7 +2962,7 @@ const Stroop = (() => {
     btn.type = 'button'; btn.className = 'secondary'; btn.dataset.color = color;
     btn.addEventListener('click', () => {
       bindingColor = color;
-      $('gamepadBindingStatus').textContent = colors[color].name + ': отпустите кнопки и нажмите нужную кнопку геймпада.';
+      $('gamepadBindingStatus').textContent = responseName(color) + ': отпустите кнопки, верните оси в нейтральное положение, затем нажмите кнопку или отклоните нужную ось.';
       $('gamepadCancel').hidden = false;
     });
     $('gamepadBindings').append(btn);
@@ -2798,33 +3001,36 @@ const Stroop = (() => {
     }
     for (const btn of $('gamepadBindings').children) {
       const color = btn.dataset.color;
-      const label = colors[color].name + ': ' + (pad ? buttonName(pad, profile[color]) : 'Нет устройства');
+      const label = responseName(color) + ': ' + (pad ? buttonName(pad, profile[color]) : 'Нет устройства');
       if (btn.textContent !== label) btn.textContent = label;
       btn.disabled = !pad;
       btn.setAttribute('aria-pressed', String(bindingColor === color));
     }
     for (const btn of answers) {
       const index = profile?.[btn.dataset.color];
-      const label = colors[btn.dataset.color].name + (pad ? ' · ' + buttonName(pad, index) : '');
+      const label = responseName(btn.dataset.color) + (pad ? ' · ' + buttonName(pad, index) : '');
       if (btn.textContent !== label) btn.textContent = label;
     }
-    let pressedIndex = -1;
+    let pressedIndex = null;
     if (pad) {
-      const key = gamepadKey(pad), pressed = pad.buttons.map(button => button.pressed);
-      const previous = gamepadPrevious.get(key);
-      next.set(key, pressed);
-      if (previous && !previous.some(Boolean) && pressed.filter(Boolean).length === 1) pressedIndex = pressed.indexOf(true);
+      const key = gamepadKey(pad), previous = gamepadPrevious.get(key);
+      const active = readGamepadControls(pad, previous);
+      next.set(key, active);
+      // During a test, unassigned sticks/buttons must not block a mapped control.
+      const relevant = bindingColor ? active : new Set([...active].filter(control => Object.values(profile).includes(control)));
+      const wasActive = previous && (bindingColor ? previous.size > 0 : [...previous].some(control => Object.values(profile).includes(control)));
+      if (previous && !wasActive && relevant.size === 1) pressedIndex = [...relevant][0];
     }
     const canAnswer = step === 'active' && session?.mode === 'mouse' && trial?.onset != null
       && gamepadSampleAt >= trial.onset && !document.hidden && document.hasFocus();
     gamepadPrevious = next; gamepadSampleAt = now;
-    if (pad && pressedIndex >= 0 && !document.hidden && document.hasFocus()) {
+    if (pad && pressedIndex !== null && !document.hidden && document.hasFocus()) {
       if (bindingColor && page === 'setup' && buttonMode) {
         const color = bindingColor;
         const other = Object.keys(profile).find(key => key !== color && profile[key] === pressedIndex);
         if (other) profile[other] = profile[color];
         profile[color] = pressedIndex;
-        cancelGamepadBinding(colors[color].name + ': ' + buttonName(pad, pressedIndex) + (other ? '. Привязки цветов обменены.' : '. Привязка сохранена.'));
+        cancelGamepadBinding(responseName(color) + ': ' + buttonName(pad, pressedIndex) + (other ? '. Привязки обменены.' : '. Привязка сохранена.'));
       } else if (canAnswer) {
         const selected = Object.keys(profile).find(color => profile[color] === pressedIndex);
         if (selected) {
@@ -3179,7 +3385,7 @@ const Stroop = (() => {
     const microphoneNote = session.mode === 'voice' ? (session.microphoneEnabled ? ' · Микрофон включён' : ' · Без микрофона') : '';
     const backgroundName = backgroundNames[session.background];
     const progressNote = voiceWithoutMicrophone() ? '' : ` · Основная серия — ${s.all.finished} из ${target}`;
-    $('resultMeta').textContent = `${session.name} · ${modes[session.mode]}${microphoneNote} · ${sequenceName(session.variant)} · ${formatName}${frameNote}${numbersNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'}${progressNote}`;
+    $('resultMeta').textContent = `${session.name} · ${session.testType === 'spatial' ? 'Пространственный Струп' : 'Цветовой Струп'} · ${modes[session.mode]}${microphoneNote} · ${sequenceName(session.variant)} · ${formatName}${frameNote}${numbersNote} · ${backgroundName} фон · ${session.completed ? 'Сеанс завершён' : 'Сеанс завершён досрочно'}${progressNote}`;
     if (voiceWithoutMicrophone()) {
       const times = viewingTimes();
       const timing = card('Время прохождения', 'Активное время показа без пауз. Микрофон был выключен; отдельные ответы и ошибки не регистрировались.');
@@ -3203,7 +3409,7 @@ const Stroop = (() => {
     const times = card(session.mode === 'mouse' ? 'Движение мыши' : 'Речевые ответы', 'Средние задержки и число измерений для каждой из них.', true);
     times.append(table(labels, extra, groups)); out.append(times);
     const practiceNote = session.practiceEndedEarly ? ' Переход к основной серии выполнен вручную.' : '';
-    const practice = card('Тренировка на квадратах', `Завершено ${s.training.finished} из 10 проб.${practiceNote} Эти данные рассчитаны отдельно от основной серии.`, true);
+    const practice = card(isSpatial() ? 'Тренировка положения в квадрате' : 'Тренировка на квадратах', `Завершено ${s.training.finished} из 10 проб.${practiceNote} Эти данные рассчитаны отдельно от основной серии.`, true);
     practice.append(table(['Тренировка'], [...Stroop.commonMetrics, ...extra], [s.training])); out.append(practice);
   }
   const fields = {
@@ -3220,7 +3426,7 @@ const Stroop = (() => {
   };
   function csvBlob() {
     const keys = Object.keys(fields), chunks = ['\uFEFF'];
-    let lines = [Object.values(fields).map(Stroop.csvCell).join(';')];
+    let lines = [Object.entries(fields).map(([key, label]) => Stroop.csvCell(isSpatial() && key === 'ink' ? 'сторона_квадрата' : label)).join(';')];
     const base = {id:session.id, name:session.name, mode:modes[session.mode]};
     function add(row) {
       lines.push(keys.map(k => Stroop.csvCell(row[k] ?? base[k])).join(';'));
@@ -3232,6 +3438,7 @@ const Stroop = (() => {
     }
     const boardMode = session.presentation === 'board';
     const meta = [
+      ['Вариант теста', session.testType === 'spatial' ? 'Пространственный Струп: ответ по стороне квадрата, у которой расположено слово' : 'Цветовой Струп'],
       ['Начало сеанса (UTC)',session.start], ['Конец сеанса (UTC)',session.end], ['План совпадающих',session.c],
       ['План несовпадающих',session.i], ['План тренировочных',10],
       ['Завершён по плану',session.completed && !session.practiceEndedEarly ? 'Да' : 'Нет'],
@@ -3241,16 +3448,16 @@ const Stroop = (() => {
       ['Браузер',navigator.userAgent], ['Отсчёт часов страницы (UTC)',isoAt(0)],
       ['Вариант последовательности',session.variant], ['Порядок стимулов',sequenceName(session.variant)],
       ['Версия последовательностей',standardSequence.ids.includes(session.variant) ? standardSequence.revision : Stroop.sequenceRevision],
-      ['Матрица стандартной серии',standardSequence.ids.includes(session.variant) ? '10 × 10; 30 конгруэнтных, 70 неконгруэнтных; соседние цвета шрифта различаются; одно слово не более двух раз подряд, включая переходы строк' : null],
+      ['Матрица стандартной серии',standardSequence.ids.includes(session.variant) ? (isSpatial() ? '10 × 10; 30 конгруэнтных, 70 неконгруэнтных; соседние положения слова различаются; одно слово не более двух раз подряд, включая переходы строк' : '10 × 10; 30 конгруэнтных, 70 неконгруэнтных; соседние цвета шрифта различаются; одно слово не более двух раз подряд, включая переходы строк') : null],
       ['Формат показа',presentations[session.presentation]],
       ['Фон стимулов',backgroundNames[session.background]],
       ['Рамка текущего стимула',boardMode ? (session.showFrame ? 'Включена' : 'Отключена') : null],
       ['Номера стимулов',boardMode ? (session.showNumbers === false ? 'Отключены' : 'Включены') : null],
       ['Метод предъявления',boardMode ? 'Проба начинается в момент, когда стимул становится текущим в кадре браузера' : 'Проба начинается с появления стимула в кадре браузера'],
-      ['Время ответа',voiceWithoutMicrophone() ? 'Сохраняется длительность показа серии; время отдельных ответов не измеряется.' : session.mode === 'mouse' ? 'От начала пробы до клика' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
+      ['Время ответа',voiceWithoutMicrophone() ? 'Сохраняется длительность показа серии; время отдельных ответов не измеряется.' : session.mode === 'mouse' ? 'От начала пробы до клика или обнаружения нажатия кнопки геймпада в кадре браузера' : 'От начала пробы до начала принятого названия цвета. Источник метки указан в строке пробы.'],
       ['Приём речевых ответов',session.microphoneEnabled ? 'Непрерывное распознавание добавляет все слова в очередь уже из промежуточного текста. Первое слово удаляется: красный, жёлтый, синий или зелёный завершает пробу, другое слово сохраняет текущий стимул. Каждое обновление текста проверяется сразу, включая исправление пропущенного слова без изменения числа слов. Уже зачтённые цвета не повторяют ответ.' : null],
       ['Окончательный текст',session.microphoneEnabled ? 'Финал распознавания записывается отдельно от принятия ответа. Если финал не получен или поступил до предъявления текущего стимула, задержка до финала остаётся пустой.' : null],
-      ['Переход между стимулами',voiceWithoutMicrophone() ? 'Отсутствует; переход к основной серии и завершение показа выполняются кнопками.' : 'На ближайшем кадре после ответа, включая переход от квадратов к словам'],
+      ['Переход между стимулами',voiceWithoutMicrophone() ? 'Отсутствует; переход к основной серии и завершение показа выполняются кнопками.' : (isSpatial() ? 'На ближайшем кадре после ответа, включая переход от точек к словам у сторон квадрата' : 'На ближайшем кадре после ответа, включая переход от квадратов к словам')],
       ['Восстановление распознавания','Стимул и начало отсчёта сохраняются. Технические события и нераспознанные фразы записываются отдельно от ошибок выбора.'],
       ['Акустическая оценка','При отсутствии speechstart допускается один подъём сигнала выше −45 дБ длительностью от 20 мс после не менее 100 мс ниже −51 дБ.'],
       ['Начало подхода','Первое смещение последней строго убывающей по расстоянию серии до окончательного входа в выбранный прямоугольник'],
@@ -3274,8 +3481,8 @@ const Stroop = (() => {
     for (const row of session.rows) {
       const common = {phase:phases[row.phase],number:row.number,attempt:row.attemptNo,condition:conditionNames[row.spec.kind]};
       const rect = row.rects[row.selected];
-      add({...common,type:'проба',stimulus:row.spec.word ? colors[row.spec.word].name : 'Квадрат',ink:colors[row.spec.ink].name,
-        selection:row.selected ? colors[row.selected].name : row.transcript,correct:row.correct === null ? null : Number(row.correct),
+      add({...common,type:'проба',stimulus:row.spec.word ? responseName(row.spec.word) : (isSpatial() ? 'Точка' : 'Квадрат'),ink:responseName(row.spec.ink),
+        selection:row.selected ? responseName(row.selected) : row.transcript,correct:row.correct === null ? null : Number(row.correct),
         outcome:outcomes[row.status],note:row.note,onsetUTC:isoAt(row.onset),onset:row.onset,finishUTC:isoAt(row.ended),boardShownAt:row.boardShownAt,
         rt:row.rt,firstMove:row.firstMove,approach:row.approach,entry:row.entry,moveToClick:row.moveToClick,approachToClick:row.approachToClick,
         speechOn:row.speechOn,correctSpeech:row.correctSpeech,finalDelay:row.finalDelay,transcript:row.transcript,confidence:row.confidence,
