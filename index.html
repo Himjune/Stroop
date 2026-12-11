@@ -1454,6 +1454,142 @@
       }
       .saved-files { margin: 14px 0; display: grid; gap: 7px; font-size: .9rem; }
       .recording-status { text-align: center; margin: 6px 0; font-size: .85rem; color: #713e3e; }
+      /* Leave a small safe inset while fitting the whole test into the viewport. */
+      body.testing {
+        height: 100vh; height: 100dvh; overflow: hidden;
+        display: flex; flex-direction: column;
+      }
+      .testing .topbar { flex: none; }
+      .testing .nav { min-height: 46px; }
+      .testing > main.shell {
+        width: calc(100% - 24px); max-width: none; padding: 6px;
+        flex: 1; min-height: 0; display: flex; overflow: hidden;
+      }
+      .testing .run-wrap {
+        width: 100%; max-width: none; margin: 0; min-height: 0;
+        flex: 1; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+      }
+      .testing .run-head { margin: 0; flex: none; align-items: center; }
+      .testing .run-head h1 { font-size: clamp(1.05rem, 2vw, 1.5rem); }
+      .testing .track { margin: 0; flex: none; }
+      .testing .trial-field {
+        flex: 1; min-height: 0; height: auto; padding: 12px; overflow: hidden;
+      }
+      .testing .trial-word { font-size: min(8vw, 16dvh); }
+      .testing .stimulus-board {
+        flex: 1; min-height: 0; max-block-size: none;
+        padding: 6px; overflow: hidden; scrollbar-gutter: auto;
+      }
+      .testing .stimulus-list {
+        height: 100%; min-height: 0; gap: 3px;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        grid-template-rows: repeat(var(--board-rows, 10), minmax(0, 1fr));
+      }
+      .testing .stimulus-cell {
+        container-type: size; min-width: 0; min-height: 0;
+        padding: 0; overflow: hidden;
+      }
+      .testing .stimulus-label {
+        font-size: min(17cqw, 42cqh); white-space: nowrap; overflow-wrap: normal;
+      }
+      .testing .stimulus-number {
+        top: 2px; left: 3px; font-size: clamp(6px, .7vw, 10px);
+      }
+      .testing .stimulus-color { width: min(24px, 60cqw, 60cqh); height: min(24px, 60cqw, 60cqh); }
+      .testing .run-hint {
+        flex: none; min-height: 0; margin: 0;
+        font-size: clamp(.72rem, 1.1vw, .9rem); line-height: 1.2;
+      }
+      .testing .pad {
+        width: min(100%, 900px); max-width: none; flex: none;
+        grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px;
+      }
+      .testing .answer {
+        min-width: 0; min-height: 34px; padding: 6px 8px;
+        font-size: clamp(.72rem, 1.2vw, 1rem);
+      }
+      .testing #gamepadRunStatus {
+        flex: none; margin: 0; font-size: .75rem; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .testing .practice-note, .testing .recording-status {
+        flex: none; margin: 0; font-size: .75rem; line-height: 1.2;
+      }
+      .testing .run-voice { flex: none; margin: 0; max-height: 32dvh; overflow: hidden; }
+      .pace-value { display: block; margin: 10px 0; font-size: 2rem; font-weight: 700; }
+      .pace-card p + p { margin-top: 8px; }
+      @media (max-width: 600px) {
+        .testing > main.shell { width: 100%; padding: 5px; }
+        .testing .nav { min-height: 40px; }
+        .testing .brand { font-size: .8rem; gap: 6px; }
+        .testing .mark { width: 20px; height: 20px; }
+        .testing .nav-btn { font-size: .75rem; padding: 5px; }
+        .testing .run-actions { gap: 4px; }
+        .testing .run-wrap { gap: 4px; }
+        .testing .stimulus-board { padding: 4px; }
+        .testing .stimulus-list { gap: 1px; }
+        .testing .pad { gap: 4px; }
+      }
+      .assessment {
+        --grade: #087c57; --grade-soft: #d7f9e8; --grade-ink: #123d32;
+        position: relative; isolation: isolate; overflow: hidden;
+        padding: clamp(22px, 4vw, 40px); margin-bottom: 24px;
+        border: 1px solid #cce5d8; border-radius: 26px;
+        color: var(--grade-ink);
+        background: radial-gradient(ellipse at 100% 0, #ffffffc9 0, transparent 56%),
+          linear-gradient(125deg, #f3fff8, var(--grade-soft));
+        box-shadow: 0 12px 40px #1c624110;
+      }
+      .assessment[data-level="good"] {
+        --grade: #6845c1; --grade-soft: #e9dfff; --grade-ink: #33215b;
+        border-color: #dfd4f4;
+      }
+      .assessment[data-level="low"] {
+        --grade: #a45b08; --grade-soft: #ffedc5; --grade-ink: #613b0d;
+        border-color: #efdcb5;
+      }
+      .assessment[data-level="empty"] {
+        --grade: #536179; --grade-soft: #e6edf7; --grade-ink: #29364b;
+        border-color: #d9e1eb;
+      }
+      .assessment-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+      .assessment-eyebrow {
+        font-size: .78rem; font-weight: 750; letter-spacing: .09em; text-transform: uppercase;
+        color: var(--grade); margin-bottom: 12px;
+      }
+      .assessment h2 { font-size: clamp(1.7rem, 3.2vw, 2.7rem); line-height: 1.1; letter-spacing: -.045em; }
+      .assessment-description { max-width: 530px; margin-top: 12px; line-height: 1.5; }
+      .assessment-score {
+        flex: none; display: grid; justify-items: center; align-content: center;
+        width: clamp(130px, 18vw, 190px); aspect-ratio: 1;
+        background: #ffffffa6; border: 1px solid #ffffffdf; border-radius: 24px;
+        box-shadow: inset 0 0 24px #ffffff80;
+      }
+      .assessment-score strong { font-size: clamp(3rem, 6vw, 5rem); line-height: 1; letter-spacing: -.07em; color: var(--grade); }
+      .assessment-score span { margin-top: 8px; font-size: .85rem; font-weight: 600; }
+      .assessment-badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+      .assessment-badge { border-radius: 999px; padding: 6px 11px; background: #ffffff9e; font-size: .82rem; font-weight: 650; }
+      .assessment-scale { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 24px 0 16px; }
+      .assessment-band { padding: 11px 12px; border-radius: 12px; background: #ffffff6e; border: 1px solid transparent; font-size: .8rem; }
+      .assessment-band strong, .assessment-band span { display: block; }
+      .assessment-band strong { font-size: 1rem; margin-bottom: 3px; }
+      .assessment-band[aria-current="true"] { border-color: var(--grade); background: #ffffffd6; box-shadow: 0 2px 6px #00000006; }
+      .assessment-note { font-size: .82rem; line-height: 1.5; }
+      .assessment-note + .assessment-note { margin-top: 7px; }
+      @media (max-width: 600px) {
+        .assessment { padding: 22px 18px; border-radius: 20px; }
+        .assessment-top { gap: 12px; }
+        .assessment-score { width: 106px; border-radius: 18px; }
+        .assessment-score strong { font-size: 2.8rem; }
+        .assessment-score span { font-size: .74rem; }
+        .assessment h2 { font-size: 1.55rem; }
+        .assessment-description { font-size: .9rem; }
+        .assessment-band { padding: 9px 7px; font-size: .72rem; }
+      }
+      @media (max-width: 370px) {
+        .assessment-top { flex-direction: column-reverse; }
+        .assessment-score { width: 100%; aspect-ratio: auto; padding: 14px; }
+      }
     </style>
   </head>
   <body>
@@ -1665,7 +1801,7 @@
             <section class="card plan">
               <div class="plan-head">
                 <h2>План сеанса</h2>
-                <span class="plan-total" id="planTotal">58 стимулов</span>
+                <span class="plan-total" id="planTotal">68 стимулов</span>
               </div>
               <div class="plan-row">
                 <span class="plan-symbol" aria-hidden="true">
@@ -1675,7 +1811,7 @@
                   <strong>Тренировка</strong>
                   <small>Цветные квадраты</small>
                 </div>
-                <span class="num">10</span>
+                <span class="num">20</span>
               </div>
               <div class="plan-row">
                 <span class="plan-symbol" aria-hidden="true">Аа</span>
@@ -1747,6 +1883,7 @@
         </div>
       </section>
       <section id="resultPage" class="result-wrap" hidden>
+        <div id="resultAssessment"></div>
         <div class="result-head">
           <div>
             <h1 class="page-title" tabindex="-1" id="resultTitle">Результаты</h1>
@@ -1771,9 +1908,9 @@
         <ol>
           <li>Введите имя и выберите способ ответа. Каждая из двух базовых серий содержит фиксированную матрицу 10 × 10: 30 совпадающих и 70 несовпадающих слов. В вариантах 1–4 количество слов каждого типа задаётся в настройках; при тех же числах и варианте порядок сохранится.</li>
           <li>Перед каждой серией идёт отсчёт 5 секунд: на чёрном поле видна рамка первого стимула с цифрами. После тренировки нажмите «Начать основную серию». В голосовом режиме аудиозапись начинается с появлением стимулов; распознавание можно включить отдельно. По завершении каждой серии автоматически скачиваются CSV с порядком стимулов и ответами, а также аудио для голосового режима. Имя файла содержит участника, тип теста, вариант и серию. Если браузер блокирует несколько скачиваний, используйте ссылки на экране паузы и результатов.</li>
-          <li>Потренируйтесь на десяти цветных квадратах. Затем определяйте цвет букв как можно быстрее и точнее. Например, если «Красный» напечатан синим, ответ — «синий».</li>
+          <li>Потренируйтесь на двадцати цветных квадратах. Затем определяйте цвет букв как можно быстрее и точнее. Например, если «Красный» напечатан синим, ответ — «синий».</li>
           <li>При работе мышью нажмите кнопку с названием цвета. В голосовом режиме микрофон по умолчанию выключен: стимулы остаются на экране, сохраняется время показа каждой серии. Перейдите к словам кнопкой «К основной серии», а после прохождения нажмите «Завершить сеанс». Если перед началом включить микрофон и распознавание, названия цветов будут регистрироваться как ответы с переходом к следующему стимулу.</li>
-          <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Во всех сериях таблица сохраняет 10 столбцов при любой ширине окна; в стандартной серии — 10 строк. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. При отключённой рамке счётчик стимулов и полоса прогресса над таблицей скрыты. Таблицу можно прокручивать.</li>
+          <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Во всех сериях таблица сохраняет 10 столбцов при любой ширине окна; в стандартной серии — 10 строк. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. При отключённой рамке счётчик стимулов и полоса прогресса над таблицей скрыты. Таблица подстраивается под доступную область без прокрутки.</li>
           <li>Кнопка «К основной серии» позволяет закончить тренировку раньше. В основной серии «Завершить сеанс» открывает результаты по полученным ответам.</li>
         </ol>
         <h3>Голосовой режим</h3>
@@ -1807,6 +1944,7 @@ const Stroop = (() => {
   };
   const keys = Object.keys(colors);
   const conditionNames = {square: 'Квадраты', congruent: 'Совпадающие', incongruent: 'Несовпадающие', all: 'Все условия'};
+  const practiceCount = 20;
   const sequenceSeeds = [1179, 10927, 1236, 2206];
   const sequenceRevision = 1;
   const standardSequence = Object.freeze({id:'standard', ids:Object.freeze(['standard', 'standard2']), revision:3, rows:10, columns:10, congruent:30, incongruent:70});
@@ -1856,7 +1994,7 @@ const Stroop = (() => {
     const seed = sequenceSeeds[variant - 1] ?? sequenceSeeds[0];
     const standardKeys = {r:'red', g:'green', y:'yellow', b:'blue'};
     return {
-      practice: shuffle(balancedTrials('square', 10), seed),
+      practice: shuffle(balancedTrials('square', practiceCount), seed),
       main: standardSequence.ids.includes(variant) ? (variant === 'standard2' ? standardRows2 : standardRows).flatMap(row => row.split(' ').map(pair => ({
         word:standardKeys[pair[0]], ink:standardKeys[pair[1]], kind:pair[0] === pair[1] ? 'congruent' : 'incongruent'
       }))) : shuffle([...balancedTrials('congruent', congruent), ...balancedTrials('incongruent', incongruent)], seed + 100003)
@@ -2052,7 +2190,7 @@ const Stroop = (() => {
     }
     return '"' + s.replace(/"/g, '""') + '"';
   }
-  return {colors, conditionNames, sequenceRevision, sequenceCount:sequenceSeeds.length, standardSequence, makeSeries, parseSpeech, createSpeechQueue, mouseTimes, statistics,
+  return {colors, conditionNames, practiceCount, sequenceRevision, sequenceCount:sequenceSeeds.length, standardSequence, makeSeries, parseSpeech, createSpeechQueue, mouseTimes, statistics,
     commonMetrics, modeMetrics, effectMetrics, csvCell};
 })();
 </script>
@@ -2062,7 +2200,7 @@ const Stroop = (() => {
   const $ = id => document.getElementById(id);
   const answers = [...document.querySelectorAll('.answer')];
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const {colors, conditionNames, standardSequence} = Stroop;
+  const {colors, conditionNames, standardSequence, practiceCount} = Stroop;
   const phases = {practice: 'Тренировка', main: 'Основная серия'};
   const modes = {mouse: 'Мышью', voice: 'Голосом'};
   const presentations = {single: 'По одному', board: 'Все сразу'};
@@ -2480,7 +2618,7 @@ const Stroop = (() => {
     const valid = [c, i].every(n => Number.isInteger(n) && n >= 0 && n <= 10000);
     const total = valid ? c + i : null;
     $('planMain').textContent = total ?? '—';
-    const n = (total ?? 0) + 10;
+    const n = (total ?? 0) + practiceCount;
     $('planTotal').textContent = valid ? counted(n, {one:'стимул', few:'стимула', many:'стимулов'}) : '—';
     const board = $('presentation').value === 'board';
     const background = $('stimulusBackground');
@@ -2567,6 +2705,7 @@ const Stroop = (() => {
   }
   function showBoard(items, index) {
     const board = $('stimulusBoard'), list = $('stimulusList');
+    list.style.setProperty('--board-rows', Math.ceil(items.length / 10));
     board.classList.toggle('standard-matrix', standardSequence.ids.includes(session.variant) && phase === 'main');
     board.classList.toggle('without-numbers', session.showNumbers === false);
     if (renderedBoard !== items) {
@@ -2999,8 +3138,7 @@ const Stroop = (() => {
       btn.setAttribute('aria-pressed', String(bindingColor === color));
     }
     for (const btn of answers) {
-      const index = profile?.[btn.dataset.color];
-      const label = colors[btn.dataset.color].name + (pad ? ' · ' + buttonName(pad, index) : '');
+      const label = colors[btn.dataset.color].name;
       if (btn.textContent !== label) btn.textContent = label;
     }
     let pressedIndex = -1;
@@ -3376,8 +3514,88 @@ const Stroop = (() => {
     if (description) block.append(node('p', description, 'table-note'));
     return block;
   }
+  const paceReference = {
+    items:34.98, seconds:45, participants:198, meanAge:66.28,
+    url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6682470/'
+  };
+  function paceSummary() {
+    if (voiceWithoutMicrophone()) {
+      const elapsed = viewingTimes().main;
+      const count = session.c + session.i;
+      const mean = session.completed && elapsed > 0 && count > 0 ? elapsed / count : null;
+      return {mean, count:mean === null ? 0 : count, perMinute:mean > 0 ? 60000 / mean : null, estimated:true};
+    }
+    const valid = session.rows.filter(row => row.phase === 'main' && row.status === 'answer'
+      && row.correct && Number.isFinite(row.rt) && row.rt > 0);
+    const mean = valid.length ? valid.reduce((total,row) => total + row.rt, 0) / valid.length : null;
+    return {mean, count:valid.length, perMinute:mean > 0 ? 60000 / mean : null, estimated:false};
+  }
+  function paceCard() {
+    const pace = paceSummary();
+    const block = card('Темп: слов в минуту');
+    block.classList.add('pace-card');
+    block.append(node('strong', pace.perMinute === null ? 'Недостаточно данных' : format(pace.perMinute, 1) + ' слов/мин', 'pace-value'));
+    if (pace.mean !== null) {
+      block.append(node('p', 'Среднее время на слово — ' + format(pace.mean / 1000, 3) + ' с. Темп = 60 / среднее время на слово в секундах.'));
+    }
+    block.append(node('p', pace.estimated
+      ? 'Оценка по активному времени основной серии при условии, что пройдены все ' + (session.c + session.i) + ' слов. Распознавание выключено; число произнесённых слов и правильность не проверялись.'
+      : 'Расчёт по ' + pace.count + ' правильным ответам основной серии с положительным временем реакции. Тренировка, ошибки, отсчёт и паузы исключены.'));
+    const reference = paceReference.items / paceReference.seconds * 60;
+    block.append(node('p', 'Для справки: в исследовании 198 здоровых взрослых со средним возрастом 66,3 года в вербальном тесте с несовпадающими словами получено в среднем 34,98 ответа за 45 с — примерно ' + format(reference, 1) + ' ответа/мин. Это пересчёт опубликованного группового результата.'));
+    const link = node('a', 'Исследование Faulkner и соавт. (2019)');
+    link.href = paceReference.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    block.append(link);
+    block.append(node('p', 'Язык, состав стимулов и способ ответа отличаются от этой версии теста. Число приведено для справки и не используется как нормативная оценка вашего результата.', 'table-note'));
+    return block;
+  }
+  function assessPace(perMinute) {
+    if (!Number.isFinite(perMinute) || perMinute <= 0) return {level:'empty', title:'Пока без оценки',
+      description:'Для оценки нужны завершённая основная серия или правильные ответы с измеренным временем.'};
+    perMinute = Math.round(perMinute * 1e8) / 1e8;
+    if (perMinute >= 95) return {level:'excellent', title:'Отличный уровень',
+      description:'По заданной шкале — высокий темп: быстрое определение цвета вопреки отвлекающему значению слова.'};
+    if (perMinute >= 65) return {level:'good', title:'Хороший результат',
+      description:'По заданной шкале — хороший, средний показатель для взрослого человека.'};
+    return {level:'low', title:'Повышенная интерференция',
+      description:'По заданной шкале темп ниже 65 слов в минуту соответствует более выраженному влиянию привычки читать на определение цвета.'};
+  }
+  function renderAssessment(stats) {
+    const pace = paceSummary(), grade = assessPace(pace.perMinute);
+    const block = node('section', '', 'assessment');
+    block.dataset.level = grade.level; block.setAttribute('aria-labelledby','assessmentTitle');
+    const top = node('div', '', 'assessment-top'), copy = node('div');
+    copy.append(node('p', '✦ Оценка результата', 'assessment-eyebrow'));
+    const title = node('h2', grade.title); title.id = 'assessmentTitle';
+    copy.append(title, node('p', grade.description, 'assessment-description'));
+    const badges = node('div', '', 'assessment-badges');
+    badges.append(node('span', pace.estimated ? 'Оценка по времени серии' : 'Расчётный темп', 'assessment-badge'));
+    badges.append(node('span', stats.all.accuracy === null ? 'Точность не измерена' : 'Точность ' + format(stats.all.accuracy, 1) + '%', 'assessment-badge'));
+    copy.append(badges);
+    const score = node('div', '', 'assessment-score');
+    score.append(node('strong', pace.perMinute === null ? '—' : format(Math.floor(Math.round(pace.perMinute * 1e8) / 1e8), 0)), node('span', 'слов в минуту'));
+    top.append(copy, score); block.append(top);
+    const scale = node('div', '', 'assessment-scale');
+    for (const [level, range, label] of [['low','< 65','Повышенная интерференция'],['good','65–94','Хороший результат'],['excellent','95–100+','Отличный уровень']]) {
+      const band = node('div', '', 'assessment-band');
+      band.append(node('strong', range), node('span', label));
+      band.setAttribute('aria-current', String(grade.level === level)); scale.append(band);
+    }
+    block.append(scale);
+    const precision = stats.all.accuracy === null
+      ? 'Точность не проверялась: для эталонного результата важно почти полное отсутствие ошибок и самоисправлений.'
+      : stats.all.errors > 0
+        ? 'Ошибки: ' + stats.all.errors + '. Учитывайте точность вместе со скоростью: эталонный результат предполагает почти полное отсутствие ошибок и самоисправлений.'
+        : 'Зарегистрированных ошибок нет. Самоисправления автоматически не оцениваются.';
+    block.append(node('p', precision, 'assessment-note'));
+    if (pace.count > 0 && pace.count < 20 && !pace.estimated) block.append(node('p', 'Оценка предварительная: рассчитана по ' + pace.count + ' ответам.', 'assessment-note'));
+    block.append(node('p', 'Применена заданная вами шкала минутного вербального теста с неконгруэнтными словами. Здесь темп пересчитан из среднего времени на слово; состав серии и способ ответа могут отличаться. Эта оценка не является клиническим заключением.', 'assessment-note'));
+    if (pace.estimated) block.append(node('p', 'Расчёт предполагает, что все слова основной серии произнесены. При выключенном распознавании их число и правильность не проверяются.', 'assessment-note'));
+    $('resultAssessment').replaceChildren(block);
+  }
   function renderResults() {
     const s = Stroop.statistics(session.rows), out = $('resultsBody'); out.replaceChildren();
+    renderAssessment(s);
     const target = session.c + session.i;
     const formatName = presentations[session.presentation];
     const frameNote = session.presentation === 'board' ? (session.showFrame ? ' · Рамка включена' : ' · Рамка отключена') : '';
@@ -3391,7 +3609,7 @@ const Stroop = (() => {
       const timing = card('Время прохождения', 'Активное время показа без пауз. Аудио записано; распознавание выключено. Отдельные ответы и ошибки не регистрировались.');
       timing.append(table(['Тренировка', 'Основная серия', 'Всего'], [['duration', 'Длительность', 'с']],
         [times.practice, times.main, times.total].map(value => ({duration:value === null ? null : value / 1000}))));
-      out.append(timing);
+      out.append(timing, paceCard());
       return;
     }
     const kpis = node('div', '', 'kpis');
@@ -3409,8 +3627,8 @@ const Stroop = (() => {
     const times = card(session.mode === 'mouse' ? 'Движение мыши' : 'Речевые ответы', 'Средние задержки и число измерений для каждой из них.', true);
     times.append(table(labels, extra, groups)); out.append(times);
     const practiceNote = session.practiceEndedEarly ? ' Переход к основной серии выполнен вручную.' : '';
-    const practice = card('Тренировка на квадратах', `Завершено ${s.training.finished} из 10 проб.${practiceNote} Эти данные рассчитаны отдельно от основной серии.`, true);
-    practice.append(table(['Тренировка'], [...Stroop.commonMetrics, ...extra], [s.training])); out.append(practice);
+    const practice = card('Тренировка на квадратах', `Завершено ${s.training.finished} из ${practiceCount} проб.${practiceNote} Эти данные рассчитаны отдельно от основной серии.`, true);
+    practice.append(table(['Тренировка'], [...Stroop.commonMetrics, ...extra], [s.training])); out.append(practice, paceCard());
   }
   const fields = {
     type:'тип_строки', id:'сеанс', name:'имя', mode:'режим', phase:'серия', number:'номер_стимула', attempt:'попытка', condition:'условие',
@@ -3449,7 +3667,7 @@ const Stroop = (() => {
       ['Завершение аудиозаписи от начала страницы, мс', exportPhase ? session.phaseRuns[exportPhase]?.recording?.ended : null],
       ['Паузы в аудиозаписи', 'Запись приостанавливается на время паузы и возобновляется с показом стимулов'],
       ['Начало сеанса (UTC)',session.start], ['Конец сеанса (UTC)',session.end], ['План совпадающих',session.c],
-      ['План несовпадающих',session.i], ['План тренировочных',10],
+      ['План несовпадающих',session.i], ['План тренировочных',practiceCount],
       ['Завершён по плану',session.completed && !session.practiceEndedEarly ? 'Да' : 'Нет'],
       ['Досрочный переход к основной серии',session.practiceEndedEarly ? 'Да' : 'Нет'],
       ['Аудиозапись и распознавание',session.mode === 'voice' ? (session.microphoneEnabled ? 'Аудиозапись и распознавание включены' : 'Аудиозапись включена, распознавание выключено') : null],
@@ -3476,6 +3694,13 @@ const Stroop = (() => {
       ['Координаты','CSS-пиксели от левого верхнего угла видимой области страницы']
     ];
     for (const [metric,value] of meta) add({type:'сеанс',metric,value});
+    if (exportPhase !== 'practice') {
+      const pace = paceSummary();
+      add({type:'итог', phase:phases.main, metric:'Темп по среднему времени на слово', value:pace.perMinute, unit:'слов/мин'});
+      add({type:'итог', phase:phases.main, metric:'Среднее время на слово для расчёта темпа', value:pace.mean, unit:'мс'});
+      add({type:'сеанс', metric:'Основание расчёта темпа', value:pace.estimated ? 'Оценка: предполагается прохождение всех слов основной серии' : 'Правильные ответы основной серии с положительным временем реакции'});
+      add({type:'справка', metric:'Средний темп опубликованной выборки', value:paceReference.items / paceReference.seconds * 60, unit:'ответов/мин', note:paceReference.url});
+    }
     for (const key of ['practice','main']) {
       if (exportPhase && key !== exportPhase) continue;
       for (const [index, spec] of session.series[key].entries()) {
