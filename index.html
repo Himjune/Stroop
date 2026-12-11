@@ -1493,7 +1493,7 @@
                     <span class="pict mouse-icon" aria-hidden="true"></span>
                     <span>
                       <span class="mode-title">Мышью</span>
-                      <span class="mode-desc">Выбор кнопки</span>
+                      <span class="mode-desc">Мышь / геймпад</span>
                     </span>
                     <i class="radio-dot" aria-hidden="true"></i>
                   </span>
@@ -1512,6 +1512,7 @@
                   </span>
                 </label>
               </div>
+              <p id="gamepadSetupStatus" class="field-hint" role="status"></p>
               <label class="outline-option" id="voiceMicOption" hidden>
                 <input id="enableMicrophone" type="checkbox" aria-describedby="voiceMicHint">
                 <span>Включить микрофон и распознавание речи</span>
@@ -1519,6 +1520,20 @@
               <p id="voiceMicHint" class="field-hint" hidden>По умолчанию микрофон выключен: стимулы показываются без переходов, сохраняется время серии. Для автоматической записи ответов включите микрофон перед началом сеанса.</p>
               <p id="voiceUnavailable" class="field-hint" hidden>В этом браузере нет распознавания речи. Снимите галочку включения микрофона или откройте страницу в браузере с поддержкой Web Speech API.</p>
             </fieldset>
+              <details id="gamepadPanel" class="mic-panel voice-details">
+                <summary>Настройка геймпада</summary>
+                <div class="mic-panel-content">
+                  <label for="gamepadDevice" class="field-label">Устройство</label>
+                  <div class="select-wrap"><select id="gamepadDevice"><option value="">Не использовать геймпад</option></select></div>
+                  <p class="field-hint">Нажмите кнопку на подключённом геймпаде, чтобы он появился в списке. Для привязки выберите цвет и нажмите нужную кнопку. Одна кнопка отвечает за один цвет.</p>
+                  <div id="gamepadBindings" class="mic-actions"></div>
+                  <p id="gamepadBindingStatus" class="field-hint" role="status"></p>
+                  <div class="mic-actions">
+                    <button id="gamepadCancel" type="button" class="text-btn" hidden>Отменить привязку</button>
+                    <button id="gamepadReset" type="button" class="text-btn">Сбросить привязки</button>
+                  </div>
+                </div>
+              </details>
             <div id="micSetupSlot">
               <details class="mic-panel voice-details" id="micPanel" hidden>
                 <summary>Микрофон и распознавание</summary>
@@ -1579,7 +1594,8 @@
                   <label class="sub-label" for="sequenceVariant">Порядок стимулов</label>
                   <div class="select-wrap">
                     <select id="sequenceVariant" aria-describedby="sequenceHint">
-                      <option value="standard">Стандартная серия</option>
+                      <option value="standard">Базовая серия 1</option>
+                      <option value="standard2">Базовая серия 2</option>
                       <option value="1">Вариант 1</option>
                       <option value="2">Вариант 2</option>
                       <option value="3">Вариант 3</option>
@@ -1605,7 +1621,7 @@
                 <input id="showNumbers" type="checkbox" checked>
                 <span>Показывать номера стимулов</span>
               </label>
-              <p class="field-hint" id="sequenceHint">Стандартная серия: фиксированная матрица 10 × 10, 4 совпадающих и 96 несовпадающих слов.</p>
+              <p class="field-hint" id="sequenceHint">Две базовые серии: каждая — фиксированная матрица 10 × 10, 30 совпадающих и 70 несовпадающих слов.</p>
             </div>
             <p id="settingError" class="field-error" role="alert" hidden></p>
             <button id="beginBtn" class="primary wide" type="submit">
@@ -1686,6 +1702,7 @@
           <button class="answer" data-color="yellow" type="button">Жёлтый</button>
           <button class="answer" data-color="blue" type="button">Синий</button>
         </div>
+        <p id="gamepadRunStatus" class="field-hint" role="status" hidden></p>
         <details id="runVoice" class="run-voice voice-details" hidden>
           <summary>Микрофон и распознавание <span class="voice-notice" id="voiceNotice" role="status" hidden>Нужно проверить микрофон</span></summary>
           <div class="run-voice-content">
@@ -1735,7 +1752,7 @@
           <button id="closeGuide" class="dialog-x" type="button" aria-label="Закрыть инструкцию">×</button>
         </div>
         <ol>
-          <li>Введите имя и выберите способ ответа. Стандартная серия содержит фиксированную матрицу 10 × 10: 4 совпадающих и 96 несовпадающих слов. В вариантах 1–4 количество слов каждого типа задаётся в настройках; при тех же числах и варианте порядок сохранится.</li>
+          <li>Введите имя и выберите способ ответа. Каждая из двух базовых серий содержит фиксированную матрицу 10 × 10: 30 совпадающих и 70 несовпадающих слов. В вариантах 1–4 количество слов каждого типа задаётся в настройках; при тех же числах и варианте порядок сохранится.</li>
           <li>Потренируйтесь на десяти цветных квадратах. Затем определяйте цвет букв как можно быстрее и точнее. Например, если «Красный» напечатан синим, ответ — «синий».</li>
           <li>При работе мышью нажмите кнопку с названием цвета. В голосовом режиме микрофон по умолчанию выключен: стимулы остаются на экране, сохраняется время показа каждой серии. Перейдите к словам кнопкой «К основной серии», а после прохождения нажмите «Завершить сеанс». Если перед началом включить микрофон и распознавание, названия цветов будут регистрироваться как ответы с переходом к следующему стимулу.</li>
           <li>В формате «Все сразу» отвечайте слева направо, сверху вниз. Во всех сериях таблица сохраняет 10 столбцов при любой ширине окна; в стандартной серии — 10 строк. Рамку текущего стимула и подписи с номерами можно независимо отключить в настройках. При отключённой рамке счётчик стимулов и полоса прогресса над таблицей скрыты. Таблицу можно прокручивать.</li>
@@ -1774,20 +1791,32 @@ const Stroop = (() => {
   const conditionNames = {square: 'Квадраты', congruent: 'Совпадающие', incongruent: 'Несовпадающие', all: 'Все условия'};
   const sequenceSeeds = [1179, 10927, 1236, 2206];
   const sequenceRevision = 1;
-  const standardSequence = Object.freeze({id:'standard', revision:1, rows:10, columns:10, congruent:4, incongruent:96});
-  // Each pair encodes word, then ink: r = red, g = green, y = yellow, b = blue.
-  // This matrix was checked for row/column balance, all pair counts, and repeated blocks.
+  const standardSequence = Object.freeze({id:'standard', ids:Object.freeze(['standard', 'standard2']), revision:3, rows:10, columns:10, congruent:30, incongruent:70});
+  // Pairs encode word, then ink: r = red, g = green, y = yellow, b = blue.
+  // Fixed 30/70 series; adjacency constraints include row boundaries.
   const standardRows = [
-    'br yb bg ry br gy yb gy rg gr',
-    'by yr gg yb by yg gr ry br rb',
-    'yg gb yr rg gr by rg br yb ry',
-    'gb yg ry bg gr bb yr bg gy rb',
-    'yg by yr gb rg gb by yr rb br',
-    'gy rr bg yy rg yr gb bg yb gy',
-    'yr ry gb br yb rg by rb gr bg',
-    'rb br gb ry yg br rg yb gy yg',
-    'by gb ry gr yb rg gr rb by yg',
-    'rb bg ry yr gy rb bg gr yg gy'
+    'br yb gg rb rg yb ry yr gg by',
+    'gg yy rr bb rr bg ry br gy br',
+    'by gb yy yr rb gy gr rb yr gy',
+    'rb rr yg rr gg by rb by bb ry',
+    'rg bb br ry bg gr bb gy gb rr',
+    'yy yr bg bb yg gb ry gr rb yy',
+    'gb gg rr bg yr yg gy gb rg yb',
+    'gg yy yb by br rg rr gb gr rg',
+    'br by yb gg bb gg yb yy bb rg',
+    'gr bg rr yg ry yg yy gr gy yg'
+  ];
+  const standardRows2 = [
+    'br bb ry br gb gy rg bb yr ry',
+    'yg gy yb gg bb yr by gb gg yy',
+    'gr yy yg rb gr bg bb yr yy bb',
+    'rr by rg gy bb rr rb gr yy rr',
+    'rb gr gb yg by gr gg yb bg gy',
+    'gb br rg gy rb by yb bg yy yb',
+    'br gy gg ry yr yg rr ry br rg',
+    'yb rr gg ry gb by rg by rb rr',
+    'yg gr rb yy yg ry gb rg rr gg',
+    'br gg yy rr gg yb bg bb yr bg'
   ];
   function shuffle(items, seed) {
     for (let i = items.length - 1; i > 0; i--) {
@@ -1810,7 +1839,7 @@ const Stroop = (() => {
     const standardKeys = {r:'red', g:'green', y:'yellow', b:'blue'};
     return {
       practice: shuffle(balancedTrials('square', 10), seed),
-      main: variant === standardSequence.id ? standardRows.flatMap(row => row.split(' ').map(pair => ({
+      main: standardSequence.ids.includes(variant) ? (variant === 'standard2' ? standardRows2 : standardRows).flatMap(row => row.split(' ').map(pair => ({
         word:standardKeys[pair[0]], ink:standardKeys[pair[1]], kind:pair[0] === pair[1] ? 'congruent' : 'incongruent'
       }))) : shuffle([...balancedTrials('congruent', congruent), ...balancedTrials('incongruent', incongruent)], seed + 100003)
     };
@@ -2413,10 +2442,10 @@ const Stroop = (() => {
   }
   let standardSelected = false, customCounts = null;
   function sequenceName(variant) {
-    return variant === standardSequence.id ? 'Стандартная серия' : `Вариант ${variant}`;
+    return standardSequence.ids.includes(variant) ? (variant === 'standard2' ? 'Базовая серия 2' : 'Базовая серия 1') : `Вариант ${variant}`;
   }
   function refreshSettings(event) {
-    const standard = $('sequenceVariant').value === standardSequence.id;
+    const standard = standardSequence.ids.includes($('sequenceVariant').value);
     if (standard && !standardSelected) customCounts = {c:$('nCong').value, i:$('nIncong').value};
     if (standard) {
       $('nCong').value = standardSequence.congruent; $('nIncong').value = standardSequence.incongruent;
@@ -2427,7 +2456,7 @@ const Stroop = (() => {
     for (const id of ['nCong', 'nIncong']) $(id).disabled = standard;
     for (const btn of document.querySelectorAll('[data-step]')) btn.disabled = standard;
     $('sequenceHint').textContent = standard
-      ? 'Фиксированная матрица 10 × 10: 4 совпадающих и 96 несовпадающих слов. Состав и порядок одинаковы для всех участников.'
+      ? 'Фиксированная матрица 10 × 10: 30 совпадающих и 70 несовпадающих слов. Цвет шрифта соседних слов различается, одинаковые слова идут не более двух раз подряд, включая переходы строк.'
       : 'Варианты 1–4 сохраняют порядок при тех же количествах слов. Количества можно изменить.';
     const c = $('nCong').valueAsNumber, i = $('nIncong').valueAsNumber;
     const valid = [c, i].every(n => Number.isInteger(n) && n >= 0 && n <= 10000);
@@ -2486,7 +2515,7 @@ const Stroop = (() => {
   $('downloadHtml').href = location.href.split('#')[0];
   $('settings').addEventListener('submit', event => {
     event.preventDefault();
-    const standard = $('sequenceVariant').value === standardSequence.id;
+    const standard = standardSequence.ids.includes($('sequenceVariant').value);
     const name = $('participant').value.trim();
     const c = standard ? standardSequence.congruent : $('nCong').valueAsNumber;
     const i = standard ? standardSequence.incongruent : $('nIncong').valueAsNumber;
@@ -2500,7 +2529,7 @@ const Stroop = (() => {
       return;
     }
     const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    const variant = standard ? standardSequence.id : Number($('sequenceVariant').value);
+    const variant = standard ? $('sequenceVariant').value : Number($('sequenceVariant').value);
     const presentation = $('presentation').value === 'board' ? 'board' : 'single';
     const background = $('stimulusBackground').value === 'white' ? 'white' : 'black';
     const showFrame = presentation === 'board' && $('showFrame').checked;
@@ -2520,7 +2549,7 @@ const Stroop = (() => {
   }
   function showBoard(items, index) {
     const board = $('stimulusBoard'), list = $('stimulusList');
-    board.classList.toggle('standard-matrix', session.variant === standardSequence.id && phase === 'main');
+    board.classList.toggle('standard-matrix', standardSequence.ids.includes(session.variant) && phase === 'main');
     board.classList.toggle('without-numbers', session.showNumbers === false);
     if (renderedBoard !== items) {
       const cells = document.createDocumentFragment();
@@ -2697,6 +2726,119 @@ const Stroop = (() => {
     }
     accept(t, selected === trial.spec.ink, issues.join('. '));
   });
+  const gamepadDefaults = {red:1, green:0, yellow:3, blue:2};
+  const gamepadProfiles = new Map();
+  let gamepadDeviceKey = null, gamepadChoiceMade = false, bindingColor = null;
+  let gamepadPrevious = new Map(), gamepadSampleAt = -1, gamepadListSignature = '';
+  const gamepadKey = pad => pad.index + ':' + pad.id;
+  const gamepadProfile = pad => {
+    if (!gamepadProfiles.has(pad.id)) gamepadProfiles.set(pad.id, {...gamepadDefaults});
+    return gamepadProfiles.get(pad.id);
+  };
+  function buttonName(pad, index) {
+    if (!Number.isInteger(index)) return 'Не назначена';
+    const names = ['A / ×', 'B / ○', 'X / □', 'Y / △'];
+    return 'Кнопка ' + (index + 1) + (pad.mapping === 'standard' && names[index] ? ' (' + names[index] + ')' : '');
+  }
+  function cancelGamepadBinding(message = '') {
+    bindingColor = null;
+    $('gamepadBindingStatus').textContent = message;
+    $('gamepadCancel').hidden = true;
+  }
+  $('gamepadDevice').addEventListener('change', () => {
+    gamepadDeviceKey = $('gamepadDevice').value;
+    gamepadChoiceMade = true; gamepadPrevious.clear(); gamepadSampleAt = -1;
+    cancelGamepadBinding();
+  });
+  $('gamepadCancel').addEventListener('click', () => cancelGamepadBinding());
+  $('gamepadReset').addEventListener('click', () => {
+    gamepadProfiles.clear(); cancelGamepadBinding('Привязки сброшены.');
+  });
+  for (const color of Object.keys(gamepadDefaults)) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'secondary'; btn.dataset.color = color;
+    btn.addEventListener('click', () => {
+      bindingColor = color;
+      $('gamepadBindingStatus').textContent = colors[color].name + ': отпустите кнопки и нажмите нужную кнопку геймпада.';
+      $('gamepadCancel').hidden = false;
+    });
+    $('gamepadBindings').append(btn);
+  }
+  function pollGamepads() {
+    let pads = [], unavailable = !navigator.getGamepads;
+    try { if (!unavailable) pads = Array.from(navigator.getGamepads()).filter(pad => pad?.connected); }
+    catch { unavailable = true; }
+    if (!gamepadChoiceMade && pads.length) {
+      gamepadDeviceKey = gamepadKey(pads[0]); gamepadChoiceMade = true;
+    }
+    const pad = pads.find(item => gamepadKey(item) === gamepadDeviceKey);
+    const signature = JSON.stringify(pads.map(item => [gamepadKey(item), item.id]));
+    if (signature !== gamepadListSignature) {
+      gamepadListSignature = signature;
+      const select = $('gamepadDevice');
+      select.replaceChildren(new Option('Не использовать геймпад', ''));
+      for (const item of pads) select.add(new Option(item.id + ' · ' + (item.index + 1), gamepadKey(item)));
+      if (gamepadDeviceKey && !pad) select.add(new Option('Выбранный геймпад отключён', gamepadDeviceKey));
+      select.value = gamepadDeviceKey || '';
+      cancelGamepadBinding();
+    }
+    const now = performance.now(), next = new Map();
+    const buttonMode = document.querySelector('input[name="mode"]:checked')?.value === 'mouse';
+    $('gamepadPanel').hidden = !buttonMode;
+    if (page !== 'setup' || !buttonMode || !pad) cancelGamepadBinding();
+    const profile = pad ? gamepadProfile(pad) : null;
+    const status = unavailable ? 'Геймпад недоступен в этом браузере.'
+      : pad ? 'Выбран геймпад: ' + pad.id
+      : gamepadDeviceKey ? 'Выбранный геймпад отключён. Подключите его снова или выберите другое устройство.'
+      : 'Для ответа геймпадом подключите его, нажмите любую кнопку и выберите устройство.';
+    for (const id of ['gamepadSetupStatus', 'gamepadRunStatus']) {
+      const el = $(id);
+      el.hidden = id === 'gamepadSetupStatus' ? !buttonMode : session?.mode !== 'mouse';
+      if (el.textContent !== status) el.textContent = status;
+    }
+    for (const btn of $('gamepadBindings').children) {
+      const color = btn.dataset.color;
+      const label = colors[color].name + ': ' + (pad ? buttonName(pad, profile[color]) : 'Нет устройства');
+      if (btn.textContent !== label) btn.textContent = label;
+      btn.disabled = !pad;
+      btn.setAttribute('aria-pressed', String(bindingColor === color));
+    }
+    for (const btn of answers) {
+      const index = profile?.[btn.dataset.color];
+      const label = colors[btn.dataset.color].name + (pad ? ' · ' + buttonName(pad, index) : '');
+      if (btn.textContent !== label) btn.textContent = label;
+    }
+    let pressedIndex = -1;
+    if (pad) {
+      const key = gamepadKey(pad), pressed = pad.buttons.map(button => button.pressed);
+      const previous = gamepadPrevious.get(key);
+      next.set(key, pressed);
+      if (previous && !previous.some(Boolean) && pressed.filter(Boolean).length === 1) pressedIndex = pressed.indexOf(true);
+    }
+    const canAnswer = step === 'active' && session?.mode === 'mouse' && trial?.onset != null
+      && gamepadSampleAt >= trial.onset && !document.hidden && document.hasFocus();
+    gamepadPrevious = next; gamepadSampleAt = now;
+    if (pad && pressedIndex >= 0 && !document.hidden && document.hasFocus()) {
+      if (bindingColor && page === 'setup' && buttonMode) {
+        const color = bindingColor;
+        const other = Object.keys(profile).find(key => key !== color && profile[key] === pressedIndex);
+        if (other) profile[other] = profile[color];
+        profile[color] = pressedIndex;
+        cancelGamepadBinding(colors[color].name + ': ' + buttonName(pad, pressedIndex) + (other ? '. Привязки цветов обменены.' : '. Привязка сохранена.'));
+      } else if (canAnswer) {
+        const selected = Object.keys(profile).find(color => profile[color] === pressedIndex);
+        if (selected) {
+          trial.selected = selected; trial.device = 'gamepad'; trial.rt = now - trial.onset;
+          trial.path = []; trial.firstMove = trial.approach = trial.entry = null;
+          accept(now, selected === trial.spec.ink, 'Геймпад: ' + pad.id + '; ' + buttonName(pad, pressedIndex));
+        }
+      }
+    }
+    requestAnimationFrame(pollGamepads);
+  }
+  window.addEventListener('blur', () => { gamepadPrevious.clear(); gamepadSampleAt = -1; cancelGamepadBinding(); });
+  document.addEventListener('visibilitychange', () => { gamepadPrevious.clear(); gamepadSampleAt = -1; cancelGamepadBinding(); });
+  requestAnimationFrame(pollGamepads);
   const voiceErrors = {
     'not-allowed': 'Браузер отклонил запуск распознавания. Проверьте доступ к микрофону и распознаванию речи в настройках браузера и системы.',
     'service-not-allowed': 'Браузер не разрешил использовать сервис распознавания. Проверьте настройки речи или откройте тест в другом браузере.',
@@ -3098,8 +3240,8 @@ const Stroop = (() => {
       ['Учёт времени без микрофона',voiceWithoutMicrophone() ? 'От появления стимулов до перехода или завершения серии. Паузы исключены. Отдельные ответы и ошибки не регистрируются.' : null],
       ['Браузер',navigator.userAgent], ['Отсчёт часов страницы (UTC)',isoAt(0)],
       ['Вариант последовательности',session.variant], ['Порядок стимулов',sequenceName(session.variant)],
-      ['Версия последовательностей',session.variant === standardSequence.id ? standardSequence.revision : Stroop.sequenceRevision],
-      ['Матрица стандартной серии',session.variant === standardSequence.id ? '10 × 10; слова и цвета по 2–3 раза в каждой строке и столбце; каждое слово своим цветом 1 раз, каждым другим по 8; без соседних повторов и повторяющихся последовательных блоков по порядку чтения' : null],
+      ['Версия последовательностей',standardSequence.ids.includes(session.variant) ? standardSequence.revision : Stroop.sequenceRevision],
+      ['Матрица стандартной серии',standardSequence.ids.includes(session.variant) ? '10 × 10; 30 конгруэнтных, 70 неконгруэнтных; соседние цвета шрифта различаются; одно слово не более двух раз подряд, включая переходы строк' : null],
       ['Формат показа',presentations[session.presentation]],
       ['Фон стимулов',backgroundNames[session.background]],
       ['Рамка текущего стимула',boardMode ? (session.showFrame ? 'Включена' : 'Отключена') : null],
