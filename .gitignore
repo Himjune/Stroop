@@ -1,1 +1,8 @@
 .DS_Store
+.venv/
+__pycache__/
+*.py[cod]
+models/
+results/
+.pytest_cache/
+.ruff_cache/

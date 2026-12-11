@@ -1,0 +1,11 @@
+# Зависимости приложения для Python 3.12.
+# macOS:   .venv/bin/python -m pip install -r requirements.txt
+# Windows: .venv\Scripts\python.exe -m pip install -r requirements.txt
+# Модель Vosk загружается отдельно в models/; инструкция — в README.md.
+
+PySide6-Essentials==6.12.1
+sounddevice>=0.5,<0.6
+
+# Для macOS и остальных платформ нужны разные сборки Vosk.
+vosk==0.3.44; sys_platform == "darwin"
+vosk==0.3.45; sys_platform != "darwin"
