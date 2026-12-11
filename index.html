@@ -1530,6 +1530,30 @@
         .testing .stimulus-list { gap: 1px; }
         .testing .pad { gap: 4px; }
       }
+      /* Keep a single stimulus and its four responses in one compact visual area. */
+      .testing .run-wrap:not(.show-board) {
+        flex: 0 1 auto; width: min(100%, 600px); max-height: 100%;
+        margin: auto; gap: 10px;
+      }
+      .testing .run-wrap:not(.show-board) .trial-field {
+        flex: 0 1 auto; height: clamp(110px, 24dvh, 190px); min-height: 64px;
+      }
+      .testing .run-wrap:not(.show-board) .trial-word {
+        font-size: min(10vw, 14dvh, 60px);
+      }
+      .testing .run-wrap:not(.show-board) .pad {
+        width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+      }
+      .testing .run-wrap:not(.show-board) .answer {
+        min-height: 46px; padding: 10px 12px; font-size: 1rem;
+      }
+      @media (max-height: 500px) {
+        .testing .run-wrap:not(.show-board) { gap: 6px; }
+        .testing .run-wrap:not(.show-board) .trial-field { height: 22dvh; }
+        .testing .run-wrap:not(.show-board) .answer {
+          min-height: 36px; padding: 6px 10px; font-size: .9rem;
+        }
+      }
       .assessment {
         --grade: #087c57; --grade-soft: #d7f9e8; --grade-ink: #123d32;
         position: relative; isolation: isolate; overflow: hidden;
@@ -1643,7 +1667,7 @@
                     <span class="pict mouse-icon" aria-hidden="true"></span>
                     <span>
                       <span class="mode-title">Мышью</span>
-                      <span class="mode-desc">Мышь / геймпад</span>
+                      <span class="mode-desc">Экранные кнопки</span>
                     </span>
                     <i class="radio-dot" aria-hidden="true"></i>
                   </span>
@@ -1662,7 +1686,11 @@
                   </span>
                 </label>
               </div>
-              <p id="gamepadSetupStatus" class="field-hint" role="status"></p>
+              <label id="gamepadOption" class="outline-option">
+                <input id="enableGamepad" type="checkbox" aria-controls="gamepadPanel">
+                <span>Дополнительно использовать геймпад</span>
+              </label>
+              <p id="gamepadSetupStatus" class="field-hint" role="status" hidden></p>
               <label class="outline-option" id="voiceMicOption" hidden>
                 <input id="enableMicrophone" type="checkbox" aria-describedby="voiceMicHint">
                 <span>Включить автоматическое распознавание речи</span>
@@ -1670,7 +1698,7 @@
               <p id="voiceMicHint" class="field-hint" hidden>В голосовом режиме аудиозапись обязательна и начинается с появлением стимулов после отсчёта. При выключенном распознавании серия завершается вручную; при включённом ответы регистрируются автоматически. Разрешите браузеру доступ к микрофону и скачивание нескольких файлов.</p>
               <p id="voiceUnavailable" class="field-hint" hidden>В этом браузере нет распознавания речи. Снимите галочку включения микрофона или откройте страницу в браузере с поддержкой Web Speech API.</p>
             </fieldset>
-              <details id="gamepadPanel" class="mic-panel voice-details">
+              <details id="gamepadPanel" class="mic-panel voice-details" hidden>
                 <summary>Настройка геймпада</summary>
                 <div class="mic-panel-content">
                   <label for="gamepadDevice" class="field-label">Устройство</label>
@@ -2628,6 +2656,9 @@ const Stroop = (() => {
     $('frameOption').hidden = !board;
     $('numbersOption').hidden = !board;
     const voice = chooseMode() === 'voice';
+    $('gamepadOption').hidden = voice;
+    $('gamepadPanel').hidden = voice || !$('enableGamepad').checked;
+    $('gamepadSetupStatus').hidden = voice || !$('enableGamepad').checked;
     const microphone = voice && $('enableMicrophone').checked;
     $('voiceMicOption').hidden = $('voiceMicHint').hidden = !voice;
     $('voiceUnavailable').hidden = !microphone || !!Recognition;
@@ -2691,7 +2722,7 @@ const Stroop = (() => {
     const showFrame = presentation === 'board' && $('showFrame').checked;
     const showNumbers = $('showNumbers').checked;
     stopPreview(microphoneEnabled && trackSupported === true);
-    session = {id, name, mode, c, i, variant, presentation, background, showFrame, showNumbers, microphoneEnabled,
+    session = {id, name, mode, c, i, variant, gamepadEnabled:mode === 'mouse' && $('enableGamepad').checked, presentation, background, showFrame, showNumbers, microphoneEnabled,
       phaseRuns:{}, files:[], seriesTimings:[], start: new Date().toISOString(), end: null,
       series: Stroop.makeSeries(c, i, variant), rows: [], completed: false, practiceEndedEarly: false};
     $('runVoice').open = false;
@@ -3079,6 +3110,17 @@ const Stroop = (() => {
     $('gamepadBindingStatus').textContent = message;
     $('gamepadCancel').hidden = true;
   }
+  function gamepadEnabled() {
+    return page === 'setup'
+      ? chooseMode() === 'mouse' && $('enableGamepad').checked
+      : session?.mode === 'mouse' && session.gamepadEnabled === true;
+  }
+  $('enableGamepad').addEventListener('change', () => {
+    gamepadPrevious.clear(); gamepadSampleAt = -1; cancelGamepadBinding();
+    $('gamepadPanel').hidden = !gamepadEnabled();
+    $('gamepadPanel').open = gamepadEnabled();
+    $('gamepadSetupStatus').hidden = !gamepadEnabled();
+  });
   $('gamepadDevice').addEventListener('change', () => {
     gamepadDeviceKey = $('gamepadDevice').value;
     gamepadChoiceMade = true; gamepadPrevious.clear(); gamepadSampleAt = -1;
@@ -3099,6 +3141,12 @@ const Stroop = (() => {
     $('gamepadBindings').append(btn);
   }
   function pollGamepads() {
+    if (!gamepadEnabled()) {
+      gamepadPrevious.clear(); gamepadSampleAt = -1; cancelGamepadBinding();
+      $('gamepadPanel').hidden = true;
+      $('gamepadSetupStatus').hidden = $('gamepadRunStatus').hidden = true;
+      requestAnimationFrame(pollGamepads); return;
+    }
     let pads = [], unavailable = !navigator.getGamepads;
     try { if (!unavailable) pads = Array.from(navigator.getGamepads()).filter(pad => pad?.connected); }
     catch { unavailable = true; }
@@ -3148,7 +3196,7 @@ const Stroop = (() => {
       next.set(key, pressed);
       if (previous && !previous.some(Boolean) && pressed.filter(Boolean).length === 1) pressedIndex = pressed.indexOf(true);
     }
-    const canAnswer = step === 'active' && session?.mode === 'mouse' && trial?.onset != null
+    const canAnswer = gamepadEnabled() && step === 'active' && session?.mode === 'mouse' && trial?.onset != null
       && gamepadSampleAt >= trial.onset && !document.hidden && document.hasFocus();
     gamepadPrevious = next; gamepadSampleAt = now;
     if (pad && pressedIndex >= 0 && !document.hidden && document.hasFocus()) {
@@ -3518,6 +3566,17 @@ const Stroop = (() => {
     items:34.98, seconds:45, participants:198, meanAge:66.28,
     url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC6682470/'
   };
+  const buttonPaceReference = {
+    congruentMs:1029, incongruentMs:1189,
+    url:'https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0279036'
+  };
+  function assessmentScale(mode) {
+    return mode === 'voice'
+      ? {id:'verbal-user-v1', excellent:95, good:65,
+        ranges:['< 65','65–94','95–100+'], lowTitle:'Повышенная интерференция'}
+      : {id:'screen-provisional-v1', excellent:60, good:40,
+        ranges:['< 40','40–59','60+'], lowTitle:'Замедленный темп'};
+  }
   function paceSummary() {
     if (voiceWithoutMicrophone()) {
       const elapsed = viewingTimes().main;
@@ -3541,27 +3600,42 @@ const Stroop = (() => {
     block.append(node('p', pace.estimated
       ? 'Оценка по активному времени основной серии при условии, что пройдены все ' + (session.c + session.i) + ' слов. Распознавание выключено; число произнесённых слов и правильность не проверялись.'
       : 'Расчёт по ' + pace.count + ' правильным ответам основной серии с положительным временем реакции. Тренировка, ошибки, отсчёт и паузы исключены.'));
-    const reference = paceReference.items / paceReference.seconds * 60;
-    block.append(node('p', 'Для справки: в исследовании 198 здоровых взрослых со средним возрастом 66,3 года в вербальном тесте с несовпадающими словами получено в среднем 34,98 ответа за 45 с — примерно ' + format(reference, 1) + ' ответа/мин. Это пересчёт опубликованного группового результата.'));
-    const link = node('a', 'Исследование Faulkner и соавт. (2019)');
-    link.href = paceReference.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
-    block.append(link);
-    block.append(node('p', 'Язык, состав стимулов и способ ответа отличаются от этой версии теста. Число приведено для справки и не используется как нормативная оценка вашего результата.', 'table-note'));
+    if (session.mode === 'voice') {
+      const reference = paceReference.items / paceReference.seconds * 60;
+      block.append(node('p', 'Для справки: в исследовании 198 здоровых взрослых со средним возрастом 66,3 года в вербальном тесте с несовпадающими словами получено в среднем 34,98 ответа за 45 с — примерно ' + format(reference, 1) + ' ответа/мин. Это пересчёт опубликованного группового результата.'));
+      const link = node('a', 'Исследование Faulkner и соавт. (2019)');
+      link.href = paceReference.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      block.append(link);
+    } else {
+      block.append(node('p', 'В исследовании с четырьмя экранными кнопками и ответом мышью среднее время составило 1,029 с для совпадающих и 1,189 с для несовпадающих стимулов. Пересчёт 60 / время ответа даёт примерно 58,3 и 50,5 ответа/мин.'));
+      const link = node('a', 'Исследование Quétard и соавт. (2023), таблица 1');
+      link.href = buttonPaceReference.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      block.append(link);
+      block.append(node('p', 'Границы 40 и 60 ответов/мин — предварительная шкала этого приложения: 60+ соответствует среднему ответу не дольше 1 с, 40–59 — примерно 1–1,5 с. В статье таких нормативных границ нет.', 'table-note'));
+    }
+    block.append(node('p', 'Состав стимулов, расположение кнопок, устройство и способ ответа влияют на темп. Опубликованные результаты приведены для справки и не являются нормой для этой версии теста.', 'table-note'));
     return block;
   }
-  function assessPace(perMinute) {
+  function assessPace(perMinute, mode = 'voice') {
+    const scale = assessmentScale(mode);
     if (!Number.isFinite(perMinute) || perMinute <= 0) return {level:'empty', title:'Пока без оценки',
       description:'Для оценки нужны завершённая основная серия или правильные ответы с измеренным временем.'};
     perMinute = Math.round(perMinute * 1e8) / 1e8;
-    if (perMinute >= 95) return {level:'excellent', title:'Отличный уровень',
-      description:'По заданной шкале — высокий темп: быстрое определение цвета вопреки отвлекающему значению слова.'};
-    if (perMinute >= 65) return {level:'good', title:'Хороший результат',
-      description:'По заданной шкале — хороший, средний показатель для взрослого человека.'};
-    return {level:'low', title:'Повышенная интерференция',
-      description:'По заданной шкале темп ниже 65 слов в минуту соответствует более выраженному влиянию привычки читать на определение цвета.'};
+    if (perMinute >= scale.excellent) return {level:'excellent', title:'Отличный уровень',
+      description:mode === 'voice'
+        ? 'По заданной шкале — высокий темп: быстрое определение цвета вопреки отвлекающему значению слова.'
+        : 'Высокий темп выбора экранной кнопки: в среднем не более секунды на правильный ответ.'};
+    if (perMinute >= scale.good) return {level:'good', title:'Хороший результат',
+      description:mode === 'voice'
+        ? 'По заданной шкале — хороший, средний показатель для взрослого человека.'
+        : 'Хороший темп по ориентировочной шкале приложения: в среднем около 1–1,5 секунды на правильный ответ.'};
+    return {level:'low', title:scale.lowTitle,
+      description:mode === 'voice'
+        ? 'По заданной шкале темп ниже 65 слов в минуту соответствует более выраженному влиянию привычки читать на определение цвета.'
+        : 'В среднем больше 1,5 секунды на правильный ответ. Это время включает определение цвета и действие для выбора кнопки.'};
   }
   function renderAssessment(stats) {
-    const pace = paceSummary(), grade = assessPace(pace.perMinute);
+    const pace = paceSummary(), scaleConfig = assessmentScale(session.mode), grade = assessPace(pace.perMinute, session.mode);
     const block = node('section', '', 'assessment');
     block.dataset.level = grade.level; block.setAttribute('aria-labelledby','assessmentTitle');
     const top = node('div', '', 'assessment-top'), copy = node('div');
@@ -3569,14 +3643,14 @@ const Stroop = (() => {
     const title = node('h2', grade.title); title.id = 'assessmentTitle';
     copy.append(title, node('p', grade.description, 'assessment-description'));
     const badges = node('div', '', 'assessment-badges');
-    badges.append(node('span', pace.estimated ? 'Оценка по времени серии' : 'Расчётный темп', 'assessment-badge'));
+    badges.append(node('span', session.mode !== 'voice' ? 'Кнопочный ответ · ориентир' : pace.estimated ? 'Оценка по времени серии' : 'Расчётный темп', 'assessment-badge'));
     badges.append(node('span', stats.all.accuracy === null ? 'Точность не измерена' : 'Точность ' + format(stats.all.accuracy, 1) + '%', 'assessment-badge'));
     copy.append(badges);
     const score = node('div', '', 'assessment-score');
-    score.append(node('strong', pace.perMinute === null ? '—' : format(Math.floor(Math.round(pace.perMinute * 1e8) / 1e8), 0)), node('span', 'слов в минуту'));
+    score.append(node('strong', pace.perMinute === null ? '—' : format(Math.floor(Math.round(pace.perMinute * 1e8) / 1e8), 0)), node('span', session.mode === 'voice' ? 'слов в минуту' : 'ответов в минуту'));
     top.append(copy, score); block.append(top);
     const scale = node('div', '', 'assessment-scale');
-    for (const [level, range, label] of [['low','< 65','Повышенная интерференция'],['good','65–94','Хороший результат'],['excellent','95–100+','Отличный уровень']]) {
+    for (const [level, range, label] of [['low',scaleConfig.ranges[0],scaleConfig.lowTitle],['good',scaleConfig.ranges[1],'Хороший результат'],['excellent',scaleConfig.ranges[2],'Отличный уровень']]) {
       const band = node('div', '', 'assessment-band');
       band.append(node('strong', range), node('span', label));
       band.setAttribute('aria-current', String(grade.level === level)); scale.append(band);
@@ -3589,7 +3663,14 @@ const Stroop = (() => {
         : 'Зарегистрированных ошибок нет. Самоисправления автоматически не оцениваются.';
     block.append(node('p', precision, 'assessment-note'));
     if (pace.count > 0 && pace.count < 20 && !pace.estimated) block.append(node('p', 'Оценка предварительная: рассчитана по ' + pace.count + ' ответам.', 'assessment-note'));
-    block.append(node('p', 'Применена заданная вами шкала минутного вербального теста с неконгруэнтными словами. Здесь темп пересчитан из среднего времени на слово; состав серии и способ ответа могут отличаться. Эта оценка не является клиническим заключением.', 'assessment-note'));
+    block.append(node('p', session.mode === 'voice'
+      ? 'Применена заданная вами шкала минутного вербального теста с неконгруэнтными словами. Здесь темп пересчитан из среднего времени на слово; состав серии и способ ответа могут отличаться.'
+      : 'Применена предварительная шкала приложения для выбора экранных кнопок. Границы 40 и 60 ответов/мин не являются опубликованными нормативами. Медленный ответ сам по себе не доказывает повышенную интерференцию или ригидность; оценка для геймпада и касаний также условна.', 'assessment-note'));
+    if (session.mode !== 'voice') {
+      const source = node('a', 'Основание: исследование ответов мышью (2023)', 'assessment-note');
+      source.href = buttonPaceReference.url; source.target = '_blank'; source.rel = 'noopener noreferrer';
+      block.append(source);
+    }
     if (pace.estimated) block.append(node('p', 'Расчёт предполагает, что все слова основной серии произнесены. При выключенном распознавании их число и правильность не проверяются.', 'assessment-note'));
     $('resultAssessment').replaceChildren(block);
   }
@@ -3658,6 +3739,7 @@ const Stroop = (() => {
     const boardMode = session.presentation === 'board';
     const meta = [
       ['Экспортируемая серия', exportPhase ? phases[exportPhase] : 'Весь сеанс'],
+      ['Дополнительный ввод геймпадом', session.gamepadEnabled ? 'Включён' : 'Выключен'],
       ['Вариант теста', session.testType || 'color'],
       ['Отсчёт перед серией', '5 секунд; время отсчёта не включено в время ответа'],
       ['Ошибка записи', exportPhase ? session.phaseRuns[exportPhase]?.recordingError : null],
@@ -3699,7 +3781,17 @@ const Stroop = (() => {
       add({type:'итог', phase:phases.main, metric:'Темп по среднему времени на слово', value:pace.perMinute, unit:'слов/мин'});
       add({type:'итог', phase:phases.main, metric:'Среднее время на слово для расчёта темпа', value:pace.mean, unit:'мс'});
       add({type:'сеанс', metric:'Основание расчёта темпа', value:pace.estimated ? 'Оценка: предполагается прохождение всех слов основной серии' : 'Правильные ответы основной серии с положительным временем реакции'});
-      add({type:'справка', metric:'Средний темп опубликованной выборки', value:paceReference.items / paceReference.seconds * 60, unit:'ответов/мин', note:paceReference.url});
+      const scale = assessmentScale(session.mode), grade = assessPace(pace.perMinute, session.mode);
+      add({type:'оценка', metric:'Шкала оценки темпа', value:scale.id, note:session.mode === 'voice' ? 'Заданная пользователем вербальная шкала' : 'Предварительные границы приложения, не опубликованные нормы'});
+      add({type:'оценка', metric:'Нижняя граница отличного темпа', value:scale.excellent, unit:'ответов/мин'});
+      add({type:'оценка', metric:'Нижняя граница хорошего темпа', value:scale.good, unit:'ответов/мин'});
+      add({type:'оценка', metric:'Уровень темпа', value:grade.title});
+      if (session.mode === 'voice') {
+        add({type:'справка', metric:'Средний темп опубликованной вербальной выборки', value:paceReference.items / paceReference.seconds * 60, unit:'ответов/мин', note:paceReference.url});
+      } else {
+        add({type:'справка', metric:'Средний ответ мышью: совпадение', value:buttonPaceReference.congruentMs, unit:'мс', note:buttonPaceReference.url});
+        add({type:'справка', metric:'Средний ответ мышью: несовпадение', value:buttonPaceReference.incongruentMs, unit:'мс', note:buttonPaceReference.url});
+      }
     }
     for (const key of ['practice','main']) {
       if (exportPhase && key !== exportPhase) continue;
